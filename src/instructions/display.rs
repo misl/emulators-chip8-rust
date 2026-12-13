@@ -52,6 +52,7 @@ pub fn drw_vx_vy_nibble(emulator: &mut Chip8, opcode: u16) {
             }
         }
     }
+    emulator.display.screen = screen;
     // Populate VF register
     if flipped {
         emulator.v[0xF] = 1;

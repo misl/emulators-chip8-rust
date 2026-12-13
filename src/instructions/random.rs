@@ -9,7 +9,7 @@ use rand::Rng;
 pub fn rnd_vx_byte(emulator: &mut Chip8, opcode: u16) {
     let x = ((opcode & 0x0F00) >> 8) as usize;
     let nn = (opcode & 0xFF) as u8;
-    let rng: u8 = rand::thread_rng().gen();
+    let rng: u8 = rand::thread_rng().r#gen();
     emulator.v[x] = rng & nn;
 }
 

@@ -1,0 +1,234 @@
+about_tagline: A boilerplate for GPUI desktop apps.
+about_title: About
+about_version: Version %{version}
+command_about: About
+command_check_connectivity: Check Connectivity
+command_copy_diagnostics_failed: Copy diagnostics failed
+command_dark_mode: Dark Mode
+command_home: Home
+command_light_mode: Light Mode
+command_open_logs_failed: Open logs folder failed
+command_reason_clipboard_unavailable: Clipboard backend unavailable
+command_reason_no_redo: No redo available
+command_reason_no_undo: No undo available
+command_reason_opener_unavailable: System opener backend unavailable
+command_reason_restart_unavailable: Restart requires a native relaunch backend
+command_redo: Redo
+command_restart: Restart
+command_settings: Settings
+command_start_demo_task: Start Demo Task
+command_undo: Undo
+desktop_action_failed: 'Desktop action `%{action}` failed: %{error}'
+error_playground_bg_panic_button: Spawn Background Panic
+error_playground_bg_panic_description: Spawns an async task on the tokio runtime that panics. Should NOT trigger the error boundary (only render-path panics are caught by the thread-local guard).
+error_playground_bg_panic_title: Background Task Panic
+error_playground_clear_button: Clear All Results
+error_playground_clear_description: Resets all inline error/success messages.
+error_playground_clear_title: Clear Results
+error_playground_div_zero_button: Trigger Div Zero Error
+error_playground_div_zero_description: Activates the error boundary as if a division-by-zero occurred during render.
+error_playground_div_zero_title: Simulated Division by Zero
+error_playground_fs_button: Read Missing File
+error_playground_fs_description: Tries to read a file that does not exist. Should NOT trigger the error boundary — the error is shown inline.
+error_playground_fs_error_prefix: FS error
+error_playground_fs_title: Filesystem Error
+error_playground_fs_unexpected_success: Unexpected success reading
+error_playground_http_button: Send HTTP Request
+error_playground_http_description: Sends an HTTP request to an invalid URL (127.0.0.1:1). Should NOT trigger the error boundary — the error is shown inline.
+error_playground_http_error_prefix: HTTP error
+error_playground_http_title: HTTP Error
+error_playground_intro: Test different failure modes. Red-bordered cards activate the error boundary via action dispatch (a real render panic is process-fatal in GPUI, so the recovery flow is simulated without crashing). Green-bordered cards handle errors gracefully inline.
+error_playground_oob_button: Trigger OOB Error
+error_playground_oob_description: Activates the error boundary as if an out-of-bounds access occurred during render.
+error_playground_oob_title: Simulated Index Out of Bounds
+error_playground_panic_spawned: Panic spawned — check logs
+error_playground_render_error_button: Trigger Render Error
+error_playground_render_error_description: Dispatches TriggerRenderError to activate the error boundary directly. The fallback page appears with a summary and Reload button.
+error_playground_render_error_title: Simulated Render Error
+error_playground_request_timed_out: request timed out
+error_playground_requesting: Requesting...
+error_playground_requesting_timeout: Requesting (1ms timeout)...
+error_playground_runtime_missing: Background runtime unavailable; request skipped
+error_playground_task_panicked: Task panicked
+error_playground_timeout_button: Send Timeout Request
+error_playground_timeout_description: Sends an HTTP request with a very short timeout (1ms) to a slow endpoint. Should NOT trigger the error boundary — the timeout error is shown inline.
+error_playground_timeout_error_prefix: Timeout error
+error_playground_timeout_title: Async Timeout
+error_playground_title: Error Boundary Playground
+error_playground_unexpected_status: 'Unexpected success: status'
+first_run_description: Choose defaults now. You can change these later in Settings.
+first_run_finish: Finish setup
+first_run_locale: Locale
+first_run_native_notifications: Native notifications
+first_run_title: First-run setup
+home_get_started: Get Started
+home_subtitle: A boilerplate for building desktop apps with GPUI
+home_title: Welcome to GPUI Starter
+menu_about: About
+menu_appearance: Appearance
+menu_appearance_dark: Dark
+menu_appearance_light: Light
+menu_edit: Edit
+menu_edit_copy: Copy
+menu_edit_cut: Cut
+menu_edit_paste: Paste
+menu_edit_redo: Redo
+menu_edit_select_all: Select All
+menu_edit_undo: Undo
+menu_go: Go
+menu_language: Language
+menu_navigate: Navigate
+menu_quit: Quit
+menu_refresh: Refresh
+menu_settings: Settings
+menu_theme: Theme
+menu_tools: Tools
+menu_window: Window
+menu_window_diagnostics: Diagnostics
+menu_window_toggle_search: Toggle Search
+nav_about: About
+nav_emulator: Emulator
+nav_error_playground: Error Playground
+nav_home: Home
+nav_settings: Settings
+palette_dialog: Command palette
+palette_hint_close: close
+palette_hint_navigate: navigate
+palette_hint_open: open
+palette_keyboard_help: 'Keyboard: up and down navigate, Enter opens, Escape closes'
+palette_no_results: No results
+palette_of: of
+palette_placeholder: Search pages and commands…
+palette_results: results
+palette_window_title: Command Palette
+render_error_reload: Reload Page
+render_error_title: Render Error
+render_error_unknown: An unknown error occurred.
+settings_action_notification_body: Choose an action from the notification. The selected action is logged.
+settings_auth_expires: Access token expires
+settings_auth_provider: Provider
+settings_auth_sign_in: Sign In…
+settings_auth_sign_out: Sign out
+settings_auth_signed_out: Not signed in
+settings_auth_signing_in: Signing in…
+settings_auth_store: Token store
+settings_auth_title: Account
+settings_background_notification_body: This tests background-worthy delivery and degraded fallback behavior.
+settings_check_connectivity_now: Check Connectivity Now
+settings_daemon_capabilities: Daemon capabilities
+settings_dark_mode: Dark Mode
+settings_degraded: Degraded
+settings_delete_secure_value_demo: Delete Secure Value (Demo)
+settings_desktop_actions: Desktop Actions
+settings_developer: Developer
+settings_emit_navigate_home: Emit Navigate → Home
+settings_emit_navigate_notifications: Emit Navigate → Notifications
+settings_emit_test_noop: Emit Test (No-op)
+settings_event_emitter: Event Emitter
+settings_event_emitter_desc: Test the event pipeline. Emit events and verify they are received.
+settings_event_receiver: Event Receiver
+settings_flush_telemetry: Flush Telemetry
+settings_global_shortcut: Enable global launcher shortcut
+settings_hello_notification: Hello from Settings!
+settings_in_app_notifications_note: In-app notifications are still handled separately inside the GPUI window.
+settings_language: Language
+settings_language_english: English
+settings_language_simplified_chinese: 简体中文
+settings_last_backend_error: Last backend error
+settings_native_backend: Backend
+settings_native_notifications: Native Local Notifications
+settings_no_events: No events received yet. Click a button above.
+settings_open_notification_settings: Open Notification Settings
+settings_open_support_url: Open Support URL
+settings_permission: Permission
+settings_pick_file: Pick File
+settings_pick_folder: Pick Folder
+settings_push_notifications_note: Push notifications are not implemented by this local notification feature.
+settings_read_secure_value_demo: Read Secure Value (Demo)
+settings_received_events: Received events
+settings_record_test_error: Record Test Error
+settings_record_test_event: Record Test Event
+settings_reply_notification_body: Reply from the notification. The typed text is logged.
+settings_request_permission: Request Permission
+settings_run_health_check: Run Health Check
+settings_run_maintenance: Run Maintenance
+settings_runtime_boundaries: Runtime Boundaries
+settings_save_file: Save File
+settings_secure_delete_failed: Delete failed
+settings_secure_read_failed: Secure storage read failed
+settings_secure_value_deleted: Secure value deleted
+settings_secure_value_exists: Secure value exists
+settings_secure_value_missing: Secure value missing
+settings_secure_value_written: Secure value written
+settings_secure_write_failed: Write failed
+settings_set_test_user_property: Set Test User Property
+settings_shortcuts: Shortcuts
+settings_show_frame_time: Show Frame Time
+settings_state_error: State File Error
+settings_storage: Storage
+settings_telemetry: Telemetry
+settings_telemetry_consent_note: Telemetry export is disabled by default until explicit consent.
+settings_telemetry_disable: Disable
+settings_telemetry_local_only: Local Only
+settings_telemetry_remote: Remote
+settings_telemetry_runtime: Telemetry Runtime
+settings_test_action_notification: Test Action Buttons
+settings_test_background_notification: Test Background Policy
+settings_test_native_notification: Test Native Notification
+settings_test_reply_notification: Test Reply
+settings_title: Settings
+settings_unwatch_all: Unwatch All
+settings_watch_config_dir: Watch Config Dir
+settings_watch_logs_dir: Watch Logs Dir
+settings_write_secure_value_demo: Write Secure Value (Demo)
+sidebar_collapse: Collapse sidebar
+sidebar_expand: Expand sidebar
+sidebar_main_navigation: Main navigation
+sidebar_navigation: Navigation
+status_a11y: Status
+status_connectivity: Connectivity
+status_connectivity_captive: CaptiveOrFiltered
+status_connectivity_offline: Offline
+status_connectivity_online: Online
+status_degraded: Degraded
+status_last_error: LastError
+status_no: No
+status_none: None
+status_notifications: Notifications
+status_route: Route
+status_session: Session
+status_session_error: Error
+status_session_signed_in: SignedIn
+status_session_signed_out: SignedOut
+status_session_signing_in: SigningIn
+status_tasks: Tasks
+status_unknown: Unknown
+status_unread: Unread
+status_update: Update
+status_update_available: available
+status_update_checking: checking...
+status_update_error: error
+tab_title_filtered: Filtered
+tab_title_offline: Offline
+tasks_demo_cancelled_body: Demo task was cancelled during shutdown.
+tasks_demo_cancelled_title: Demo task cancelled
+tasks_demo_completed_title: Demo task completed
+tasks_demo_label: Demo background task
+tasks_demo_running_body: Running demo task...
+tasks_demo_started_title: Demo task started
+tasks_demo_succeeded_body: Demo task finished successfully.
+titlebar_account: Account
+titlebar_account_error: Sign-in error
+titlebar_account_sign_in: Sign in
+titlebar_account_sign_out: Sign out
+titlebar_account_signing_in: Signing in…
+titlebar_appearance: Appearance
+titlebar_border_radius: Border Radius
+titlebar_font_large: Large
+titlebar_font_medium_default: Medium (default)
+titlebar_font_size: Font Size
+titlebar_font_small: Small
+titlebar_notifications: Notifications
+titlebar_radius_default: 6px (default)
+titlebar_search: Search
+titlebar_theme_label: 'theme:'
