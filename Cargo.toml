@@ -1,11 +1,71 @@
 [package]
 name = "chip8"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+publish = false
+description = "CHIP-8 emulator with a GPUI front end"
 license = "Apache-2.0"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[features]
+default = ["about", "core", "error-playground", "home", "settings"]
+about = []
+core = []
+error-playground = []
+home = []
+settings = []
 
 [dependencies]
-rand = "^0.8.4"
-sdl2 = "^0.35.2"
+anyhow = "1"
+atomic-write-file = "0.3.0"
+chrono = { features = ["serde"], version = "0.4" }
+directories = "6.0.0"
+flume = "0.11"
+futures-util = "0.3"
+fuzzy-matcher = "0.3"
+gpui = { package = "gpui-pre", version = "0.3.16" }
+gpui-kit = "0.13.0"
+image = { default-features = false, features = ["png", "jpeg"], version = "0.25" }
+notify = "9.0.0"
+opentelemetry = "0.24.0"
+reqwest = { default-features = false, features = ["cookies", "json", "multipart", "rustls-tls", "stream"], version = "0.12.24" }
+rand = "0.8"
+rust-embed = { features = ["include-exclude"], version = "8" }
+rust-i18n = "4"
+serde = { features = ["derive"], version = "1" }
+serde_json = "1"
+sys-locale = "0.3"
+tempfile = "3.27.0"
+thiserror = "2.0.18"
+tokio = { features = ["rt", "sync", "time", "io-util", "net", "rt-multi-thread"], version = "1" }
+tracing = "0.1"
+tracing-subscriber = { default-features = false, features = ["env-filter", "fmt", "registry"], version = "0.3" }
+unic-langid = "0.9"
+url = "2.5.8"
+uuid = { features = ["v4", "serde"], version = "1.23.1" }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+arboard = { features = ["image-data"], version = "3.6.1" }
+interprocess = "2.4.2"
+network-interface = "2.0.3"
+open = "5.3.2"
+single-instance = "0.3.3"
+tracing-appender = "0.2"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys = "=0.3.106"
+wasm-bindgen = "=0.2.129"
+web-sys = { features = ["AddEventListenerOptions", "Blob", "CanvasRenderingContext2d", "Clipboard", "Document", "Event", "EventTarget", "History", "HtmlCanvasElement", "HtmlHeadElement", "HtmlImageElement", "HtmlLinkElement", "Location", "MessageEvent", "MessagePort", "Navigator", "Notification", "NotificationDirection", "NotificationOptions", "Storage", "StorageManager", "Url", "Window", "Worker", "WorkerOptions"], version = "=0.3.106" }
+web-time = "1.1.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.8"
+objc2 = { features = ["exception"], version = "0.6" }
+objc2-app-kit = { default-features = false, features = ["std", "NSView", "NSWindow", "NSScreen"], version = "0.3.2" }
+objc2-foundation = { default-features = false, features = ["std", "NSBundle", "NSError", "NSProcessInfo", "NSString"], version = "0.3.0" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+quick-xml = { version = "0.37" }
+windows = { features = ["Data_Xml_Dom", "Foundation_Collections", "Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging", "UI_Notifications"], version = "0.61" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
