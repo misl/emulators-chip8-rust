@@ -27,13 +27,11 @@
 rust_i18n::i18n!("locales", fallback = "en");
 
 pub mod app;
-pub mod display;
 pub mod emulator;
 pub mod features;
 pub mod foundation;
 #[cfg(feature = "gallery")]
 pub mod gallery;
-pub mod instructions;
 #[cfg(feature = "storage-sqlite")]
 pub mod persistence;
 pub mod platform;

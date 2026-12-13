@@ -1,16 +1,19 @@
-use crate::instructions::display;
-use crate::instructions::flow;
-use crate::instructions::condition;
-use crate::instructions::load;
-use crate::instructions::math;
-use crate::instructions::bit_operation;
-use crate::instructions::random;
-use crate::instructions::keyboard;
-use crate::instructions::timer;
-use crate::instructions::sound;
-use crate::instructions::memory;
+pub mod display;
+pub mod instructions;
 
-use crate::display::Display;
+use crate::emulator::instructions::display as display_ops;
+use crate::emulator::instructions::flow;
+use crate::emulator::instructions::condition;
+use crate::emulator::instructions::load;
+use crate::emulator::instructions::math;
+use crate::emulator::instructions::bit_operation;
+use crate::emulator::instructions::random;
+use crate::emulator::instructions::keyboard;
+use crate::emulator::instructions::timer;
+use crate::emulator::instructions::sound;
+use crate::emulator::instructions::memory;
+
+use crate::emulator::display::Display;
 // use instructions;
 
 const NUM_REGISTERS: usize = 16;
@@ -190,7 +193,7 @@ impl Chip8 {
         match (nibble1, nibble2, nibble3, nibble4) {
             // Opcode            =>    Instruction
             (0x0, 0x0, 0x0, 0x0) => /* NOP                */ return flow::nop,
-            (0x0, 0x0, 0xE, 0x0) => /* CLS                */ return display::cls,
+            (0x0, 0x0, 0xE, 0x0) => /* CLS                */ return display_ops::cls,
             (0x0, 0x0, 0xE, 0xE) => /* RET                */ return flow::ret,
             (0x0,   _,   _,   _) => /* SYS addr           */ return flow::nop,  // Not supported
             (0x1,   _,   _,   _) => /* JP addr            */ return flow::jp_addr,
@@ -213,7 +216,7 @@ impl Chip8 {
             (0xA,   _,   _,   _) => /* LD I, addr         */ return memory::ld_i_addr,  
             (0xB,   _,   _,   _) => /* JP V0, addr        */ return flow::jp_v0_addr,
             (0xC,   _,   _,   _) => /* RND Vx, byte       */ return random::rnd_vx_byte,
-            (0xD,   _,   _,   _) => /* DRW Vx, Vy, nibble */ return display::drw_vx_vy_nibble,
+            (0xD,   _,   _,   _) => /* DRW Vx, Vy, nibble */ return display_ops::drw_vx_vy_nibble,
             (0xE,   _, 0x9, 0xE) => /* SKP Vx             */ return keyboard::skp_vx,
             (0xE,   _, 0xA, 0x1) => /* SKNP Vx            */ return keyboard::sknp_vx,
             (0xF,   _, 0x0, 0x7) => /* LD Vx, DT          */ return timer::ld_vx_dt,
@@ -238,17 +241,17 @@ impl Chip8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    // use crate::instructions::display;
-    // use crate::instructions::flow;
-    // use crate::instructions::condition;
-    // use crate::instructions::load;
-    // use crate::instructions::math;
-    // use crate::instructions::bit_operation;
-    // use crate::instructions::random;
-    // use crate::instructions::keyboard;
-    // use crate::instructions::timer;
-    // use crate::instructions::sound;
-    // use crate::instructions::memory;
+    // use crate::emulator::instructions::display;
+    // use crate::emulator::instructions::flow;
+    // use crate::emulator::instructions::condition;
+    // use crate::emulator::instructions::load;
+    // use crate::emulator::instructions::math;
+    // use crate::emulator::instructions::bit_operation;
+    // use crate::emulator::instructions::random;
+    // use crate::emulator::instructions::keyboard;
+    // use crate::emulator::instructions::timer;
+    // use crate::emulator::instructions::sound;
+    // use crate::emulator::instructions::memory;
     
     #[test]
     fn decode_opcode_0000() {
