@@ -413,29 +413,7 @@ pub fn init(cx: &mut App) {
     })
     .detach();
 
-    cx.on_action(|_: &Quit, cx| {
-        crate::lifecycle::set_shutdown_step("begin_shutdown", cx);
-        crate::lifecycle::set_stage(crate::lifecycle::LifecycleStage::ShuttingDown, cx);
-
-        crate::lifecycle::set_shutdown_step("drain_tasks", cx);
-
-        let drain = crate::tasks::drain_with_timeout(std::time::Duration::from_secs(5), cx);
-
-        cx.spawn(async move |cx| {
-            drain.await;
-
-            // The final crash flush is awaited here because on_app_quit
-            // futures only get gpui's 200ms SHUTDOWN_TIMEOUT.
-            let crash_flush = cx.update(crate::crash_report::shutdown);
-            crash_flush.await;
-
-            cx.update(|cx| {
-                crate::lifecycle::set_shutdown_step("quit", cx);
-                cx.quit();
-            });
-        })
-        .detach();
-    });
+    cx.on_action(|_: &Quit, cx| quit_app(cx));
 
     cx.on_action(|_: &Restart, cx| {
         // Flag the relaunch, then reuse the full Quit shutdown path so every
@@ -541,4 +519,30 @@ pub fn init(cx: &mut App) {
         total_elapsed_ms = startup_start.elapsed().as_millis() as u64,
         "startup complete"
     );
+}
+
+/// Drain-then-flush shutdown shared by the Quit action and the last-window
+/// close path, which has no window left to route an action through.
+pub(crate) fn quit_app(cx: &mut App) {
+    crate::lifecycle::set_shutdown_step("begin_shutdown", cx);
+    crate::lifecycle::set_stage(crate::lifecycle::LifecycleStage::ShuttingDown, cx);
+
+    crate::lifecycle::set_shutdown_step("drain_tasks", cx);
+
+    let drain = crate::tasks::drain_with_timeout(std::time::Duration::from_secs(5), cx);
+
+    cx.spawn(async move |cx| {
+        drain.await;
+
+        // The final crash flush is awaited here because on_app_quit
+        // futures only get gpui's 200ms SHUTDOWN_TIMEOUT.
+        let crash_flush = cx.update(crate::crash_report::shutdown);
+        crash_flush.await;
+
+        cx.update(|cx| {
+            crate::lifecycle::set_shutdown_step("quit", cx);
+            cx.quit();
+        });
+    })
+    .detach();
 }

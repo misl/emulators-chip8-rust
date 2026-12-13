@@ -19,8 +19,6 @@ pub enum CommandId {
     OpenSystemControls,
     ThemeLight,
     ThemeDark,
-    StartDemoTask,
-    CheckConnectivity,
     CopyDiagnostics,
     OpenLogsFolder,
     OpenConfigFolder,
@@ -54,9 +52,7 @@ pub fn availability(id: CommandId, cx: &App) -> CommandAvailability {
         | CommandId::OpenSettings
         | CommandId::OpenAbout
         | CommandId::ThemeLight
-        | CommandId::ThemeDark
-        | CommandId::StartDemoTask
-        | CommandId::CheckConnectivity => CommandAvailability {
+        | CommandId::ThemeDark => CommandAvailability {
             enabled: true,
             disabled_reason: None,
         },
@@ -203,18 +199,6 @@ pub const REGISTRY: &[CommandSpec] = &[
         IconName::Moon,
     ),
     command(
-        CommandId::StartDemoTask,
-        "command_start_demo_task",
-        "command_start_demo_task_subtitle",
-        IconName::Play,
-    ),
-    command(
-        CommandId::CheckConnectivity,
-        "command_check_connectivity",
-        "command_check_connectivity_subtitle",
-        IconName::Globe,
-    ),
-    command(
         CommandId::CopyDiagnostics,
         "command_copy_diagnostics",
         "command_copy_diagnostics_subtitle",
@@ -311,8 +295,6 @@ pub fn execute(id: CommandId, cx: &mut App) {
         CommandId::OpenSystemControls => navigate(Page::SystemControls, cx),
         CommandId::ThemeLight => crate::app::set_theme_mode(ThemeMode::Light, cx),
         CommandId::ThemeDark => crate::app::set_theme_mode(ThemeMode::Dark, cx),
-        CommandId::StartDemoTask => crate::tasks::start_demo_task(cx),
-        CommandId::CheckConnectivity => crate::connectivity::check_now(cx),
         CommandId::CopyDiagnostics => {
             if let Err(error) = crate::desktop_actions::copy_diagnostics(cx) {
                 // update_result inside desktop_actions already reports this

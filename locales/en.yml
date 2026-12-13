@@ -2,7 +2,6 @@ about_tagline: A boilerplate for GPUI desktop apps.
 about_title: About
 about_version: Version %{version}
 command_about: About
-command_check_connectivity: Check Connectivity
 command_copy_diagnostics_failed: Copy diagnostics failed
 command_dark_mode: Dark Mode
 command_home: Home
@@ -16,7 +15,6 @@ command_reason_restart_unavailable: Restart requires a native relaunch backend
 command_redo: Redo
 command_restart: Restart
 command_settings: Settings
-command_start_demo_task: Start Demo Task
 command_undo: Undo
 desktop_action_failed: 'Desktop action `%{action}` failed: %{error}'
 error_playground_bg_panic_button: Spawn Background Panic
@@ -82,7 +80,6 @@ menu_quit: Quit
 menu_refresh: Refresh
 menu_settings: Settings
 menu_theme: Theme
-menu_tools: Tools
 menu_window: Window
 menu_window_diagnostics: Diagnostics
 menu_window_toggle_search: Toggle Search
@@ -186,37 +183,25 @@ sidebar_expand: Expand sidebar
 sidebar_main_navigation: Main navigation
 sidebar_navigation: Navigation
 status_a11y: Status
-status_connectivity: Connectivity
-status_connectivity_captive: CaptiveOrFiltered
-status_connectivity_offline: Offline
-status_connectivity_online: Online
 status_degraded: Degraded
 status_last_error: LastError
 status_no: No
 status_none: None
 status_notifications: Notifications
+status_rom: ROM
 status_route: Route
 status_session: Session
 status_session_error: Error
 status_session_signed_in: SignedIn
 status_session_signed_out: SignedOut
 status_session_signing_in: SigningIn
-status_tasks: Tasks
 status_unknown: Unknown
-status_unread: Unread
 status_update: Update
 status_update_available: available
 status_update_checking: checking...
 status_update_error: error
 tab_title_filtered: Filtered
 tab_title_offline: Offline
-tasks_demo_cancelled_body: Demo task was cancelled during shutdown.
-tasks_demo_cancelled_title: Demo task cancelled
-tasks_demo_completed_title: Demo task completed
-tasks_demo_label: Demo background task
-tasks_demo_running_body: Running demo task...
-tasks_demo_started_title: Demo task started
-tasks_demo_succeeded_body: Demo task finished successfully.
 titlebar_account: Account
 titlebar_account_error: Sign-in error
 titlebar_account_sign_in: Sign in

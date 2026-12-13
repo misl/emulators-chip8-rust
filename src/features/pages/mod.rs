@@ -56,7 +56,7 @@ pub use canvas_showcase::CanvasShowcasePage;
 pub use desktop_widgets::{DesktopWidgetsPage, WidgetKind};
 #[cfg(feature = "diagnostics")]
 pub use diagnostics::DiagnosticsPage;
-pub use emulator::EmulatorPage;
+pub use emulator::{EmulatorPage, SelectedRom};
 pub use error_playground::ErrorPlaygroundPage;
 #[cfg(feature = "floating-ui")]
 pub use floating_ui::FloatingUiPage;

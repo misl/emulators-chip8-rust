@@ -186,14 +186,6 @@ fn build_menus(title: impl Into<SharedString>, cx: &App) -> Vec<Menu> {
             ),
             disabled: false,
         },
-        Menu {
-            name: crate::i18n::localize("menu_tools").into(),
-            items: command_menu_items(
-                &[CommandId::StartDemoTask, CommandId::CheckConnectivity],
-                cx,
-            ),
-            disabled: false,
-        },
     ]
 }
 

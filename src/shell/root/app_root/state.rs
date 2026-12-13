@@ -59,8 +59,6 @@ pub struct AppRoot {
     pub(crate) title_bar: Entity<AppTitleBar>,
     pub(crate) active_route: AppRoute,
     pub(crate) collapsed: bool,
-    /// Last active-task count the TaskRegistry observer has seen.
-    last_active_tasks: usize,
     pub(crate) pages: std::collections::HashMap<Page, AnyView>,
     #[cfg(feature = "floating-ui")]
     pub(crate) floating_host: Entity<crate::ui::floating::OverlayFloatHost>,
@@ -177,29 +175,13 @@ impl AppRoot {
             }
         })
         .detach();
-        cx.observe_global::<crate::tasks::TaskRegistry>(|this, cx| {
-            // The status bar's active count is the only rendered value; demo
-            // ticks mutate the registry every 350ms without always moving it.
-            let active = crate::tasks::active_count(cx);
-            if this.last_active_tasks == active {
-                return;
-            }
-            this.last_active_tasks = active;
-            tracing::debug!(
-                target: "gpui_starter::root::render",
-                active_tasks = active,
-                "TaskRegistry active count changed; notifying root"
-            );
-            cx.notify();
-        })
-        .detach();
         // The remaining globals only need a `cx.notify()` on change; the
         // `notify_on` helper collapses that duplicated closure.
         #[cfg(feature = "notifications")]
         notify_on::<crate::notifications::NativeNotificationState>(cx).detach();
         #[cfg(feature = "notifications")]
         notify_on::<crate::notifications::inbox::NotificationInboxState>(cx).detach();
-        notify_on::<crate::connectivity::ConnectivitySnapshot>(cx).detach();
+        notify_on::<crate::features::pages::SelectedRom>(cx).detach();
         #[cfg(feature = "auth-core")]
         notify_on::<crate::session::SessionSnapshot>(cx).detach();
         #[cfg(feature = "updater")]
@@ -227,7 +209,6 @@ impl AppRoot {
         // Borrow instead of cloning the whole AppConfig.
         let (active_route, collapsed) =
             crate::app_state::with_config(cx, |c| (c.active_route.clone(), c.sidebar_collapsed));
-        let last_active_tasks = crate::tasks::active_count(cx);
 
         let all_pages = Page::all();
         let bindings = all_pages
@@ -251,7 +232,6 @@ impl AppRoot {
             title_bar,
             active_route,
             collapsed,
-            last_active_tasks,
             pages,
             #[cfg(feature = "floating-ui")]
             floating_host,

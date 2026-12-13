@@ -1,5 +1,4 @@
-use gpui_kit::component::{WindowExt as _, notification::Notification};
-use gpui_kit::{AnyWindowHandle, App, AppContext as _, Global, Task, Window};
+use gpui_kit::{App, Global, Task};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -44,8 +43,6 @@ pub struct TaskRegistry {
 
 impl Global for TaskRegistry {}
 
-struct DemoTaskToast;
-
 static SHUTDOWN_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 fn is_shutdown_requested() -> bool {
@@ -70,39 +67,6 @@ pub fn active_count(cx: &App) -> usize {
                 .count()
         })
         .unwrap_or(0)
-}
-
-pub fn start_demo_task(cx: &mut App) {
-    let id = TaskId::new();
-    tracing::info!(
-        target: "gpui_starter::tasks",
-        task_id = %id,
-        "starting demo task"
-    );
-    start(
-        id,
-        crate::i18n::localize("tasks_demo_label"),
-        TaskProgress::Percent(0),
-        cx,
-    );
-    spawn_demo_task(id, cx);
-}
-
-pub fn start_demo_task_in_window(window: &mut Window, cx: &mut App) {
-    let id = TaskId::new();
-    tracing::info!(
-        target: "gpui_starter::tasks",
-        task_id = %id,
-        "starting demo task in window"
-    );
-    start(
-        id,
-        crate::i18n::localize("tasks_demo_label"),
-        TaskProgress::Percent(0),
-        cx,
-    );
-    push_demo_task_notification_now(window, id, DemoTaskNotificationKind::Loading, cx);
-    spawn_demo_task_in_window(id, window, cx);
 }
 
 fn start(id: TaskId, label: String, progress: TaskProgress, cx: &mut App) {
@@ -223,138 +187,4 @@ fn mutate_task(id: TaskId, cx: &mut App, mutate: impl FnOnce(&mut BackgroundTask
             "background task mutated"
         );
     }
-}
-
-fn spawn_demo_task(id: TaskId, cx: &mut App) {
-    cx.spawn(async move |cx| {
-        let background = cx.background_executor();
-        for step in [20_u8, 40, 60, 80, 100] {
-            if is_shutdown_requested() {
-                cx.update(|cx| {
-                    fail(id, "cancelled during shutdown".to_string(), cx);
-                });
-                return;
-            }
-            background.timer(Duration::from_millis(350)).await;
-            cx.update(move |cx| {
-                tracing::debug!(
-                    target: "gpui_starter::tasks",
-                    task_id = %id,
-                    progress = step,
-                    "updating demo task progress"
-                );
-                update_progress(id, TaskProgress::Percent(step), cx);
-            });
-        }
-        cx.update(move |cx| {
-            tracing::info!(
-                target: "gpui_starter::tasks",
-                task_id = %id,
-                "demo task succeeded"
-            );
-            succeed(id, cx);
-        });
-    })
-    .detach();
-}
-
-fn spawn_demo_task_in_window(id: TaskId, window: &mut Window, cx: &mut App) {
-    let window_handle = window.window_handle();
-    cx.spawn(async move |cx| {
-        let background = cx.background_executor();
-        for step in [20_u8, 40, 60, 80, 100] {
-            if is_shutdown_requested() {
-                cx.update(|cx| {
-                    fail(id, "cancelled during shutdown".to_string(), cx);
-                    push_demo_task_notification(
-                        window_handle,
-                        id,
-                        DemoTaskNotificationKind::Cancelled,
-                        cx,
-                    );
-                });
-                return;
-            }
-            background.timer(Duration::from_millis(350)).await;
-            cx.update(move |cx| {
-                tracing::debug!(
-                    target: "gpui_starter::tasks",
-                    task_id = %id,
-                    progress = step,
-                    "updating demo task progress"
-                );
-                update_progress(id, TaskProgress::Percent(step), cx);
-            });
-        }
-
-        cx.update(move |cx| {
-            tracing::info!(
-                target: "gpui_starter::tasks",
-                task_id = %id,
-                "demo task succeeded"
-            );
-            succeed(id, cx);
-            push_demo_task_notification(window_handle, id, DemoTaskNotificationKind::Success, cx);
-        });
-    })
-    .detach();
-}
-
-#[derive(Clone, Copy)]
-enum DemoTaskNotificationKind {
-    Loading,
-    Success,
-    Cancelled,
-}
-
-/// Toast identity is shared (`id1`) so re-pushing replaces rather than
-/// stacks; kit-standard constructors keep the visual language in the kit.
-fn build_demo_task_notification(id: TaskId, kind: DemoTaskNotificationKind) -> Notification {
-    match kind {
-        DemoTaskNotificationKind::Loading => {
-            Notification::info(crate::i18n::localize("tasks_demo_running_body"))
-                .title(crate::i18n::localize("tasks_demo_started_title"))
-                .autohide(false)
-        }
-        DemoTaskNotificationKind::Success => {
-            Notification::success(crate::i18n::localize("tasks_demo_succeeded_body"))
-                .title(crate::i18n::localize("tasks_demo_completed_title"))
-        }
-        DemoTaskNotificationKind::Cancelled => {
-            Notification::warning(crate::i18n::localize("tasks_demo_cancelled_body"))
-                .title(crate::i18n::localize("tasks_demo_cancelled_title"))
-                .autohide(false)
-        }
-    }
-    .id1::<DemoTaskToast>(id.to_string())
-}
-
-fn push_demo_task_notification(
-    window_handle: AnyWindowHandle,
-    id: TaskId,
-    kind: DemoTaskNotificationKind,
-    cx: &mut App,
-) {
-    let note = build_demo_task_notification(id, kind);
-
-    if let Err(err) = cx.update_window(window_handle, |_, window, cx| {
-        window.push_notification(note, cx);
-    }) {
-        tracing::warn!(
-            target: "gpui_starter::tasks",
-            task_id = %id,
-            ?err,
-            "failed to show demo task notification"
-        );
-    }
-}
-
-fn push_demo_task_notification_now(
-    window: &mut Window,
-    id: TaskId,
-    kind: DemoTaskNotificationKind,
-    cx: &mut App,
-) {
-    let note = build_demo_task_notification(id, kind);
-    window.push_notification(note, cx);
 }

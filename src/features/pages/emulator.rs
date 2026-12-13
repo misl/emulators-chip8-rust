@@ -24,6 +24,11 @@ const ROMS: &[(&str, &[u8])] = &[
     ("15 Puzzle", include_bytes!("../../../roms/15PUZZLE")),
 ];
 
+/// Name of the loaded ROM, published for the status bar.
+pub struct SelectedRom(pub SharedString);
+
+impl Global for SelectedRom {}
+
 pub struct EmulatorPage {
     emulator: Chip8,
     rom: usize,
@@ -51,12 +56,13 @@ impl EmulatorPage {
             focus_handle,
             _frame_task: frame_task,
         };
-        page.load_rom(0);
+        page.load_rom(0, cx);
         page
     }
 
-    fn load_rom(&mut self, index: usize) {
+    fn load_rom(&mut self, index: usize, cx: &mut App) {
         self.rom = index;
+        cx.set_global(SelectedRom(ROMS[index].0.into()));
         self.emulator.reset();
         self.emulator.load(ROMS[index].1);
     }
@@ -133,7 +139,7 @@ impl Render for EmulatorPage {
             let button = Button::new(("rom", i)).label(*name);
             let button = if i == self.rom { button.primary() } else { button.outline() };
             row.child(button.on_click(cx.listener(move |this, _, window, cx| {
-                this.load_rom(i);
+                this.load_rom(i, cx);
                 this.focus_handle.focus(window, cx);
                 cx.notify();
             })))

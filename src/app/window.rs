@@ -41,11 +41,11 @@ fn forget_root_window(window_id: WindowId, cx: &mut App) {
         return;
     }
     cx.remove_global::<RootWindow>();
-    // Float-only sessions must outlive the root; a normal session ends via
-    // the Quit action so the drain-then-flush shutdown runs on this path.
+    // Float-only sessions must outlive the root. No window remains to route a
+    // Quit action through, so run the shutdown path directly.
     #[cfg(not(target_os = "macos"))]
     if cx.windows().is_empty() {
-        cx.dispatch_action(&crate::app::Quit);
+        crate::app::init::quit_app(cx);
     }
 }
 

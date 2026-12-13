@@ -66,19 +66,6 @@ impl Render for HomePage {
                     }),
             ))
             .child(
-                Button::new("start-demo-task")
-                    .outline()
-                    .label(crate::i18n::localize("command_start_demo_task"))
-                    .on_click(cx.listener(|_, _, window, cx| {
-                        tracing::info!(
-                            target: "gpui_starter::features::pages::home",
-                            active_tasks_before = crate::tasks::active_count(cx),
-                            "Start Demo Task clicked"
-                        );
-                        crate::tasks::start_demo_task_in_window(window, cx);
-                    })),
-            )
-            .child(
                 Button::new("home-start-tour")
                     .outline()
                     .label(crate::i18n::localize("tutorial_button_start"))

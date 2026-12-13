@@ -5,19 +5,14 @@ use gpui_kit::{
 };
 
 use crate::accessibility::A11yExt;
-use crate::{connectivity, routes::AppRoute, tasks};
+use crate::{features::pages::SelectedRom, routes::AppRoute};
 
 pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
-    let tasks_active = tasks::active_count(cx);
-    #[cfg(feature = "notifications")]
-    let unread = crate::notifications::inbox::unread_count(cx);
-    #[cfg(not(feature = "notifications"))]
-    let unread = 0;
+    let rom = cx
+        .try_global::<SelectedRom>()
+        .map(|rom| rom.0.to_string())
+        .unwrap_or_else(|| crate::i18n::localize("status_none"));
 
-    // Borrow globals directly instead of cloning snapshot structs.
-    let connectivity_state = cx
-        .try_global::<connectivity::ConnectivitySnapshot>()
-        .map(|s| &s.state);
     #[cfg(feature = "notifications")]
     let degraded = cx
         .try_global::<crate::notifications::NativeNotificationState>()
@@ -112,22 +107,8 @@ pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
                     ),
                 ),
                 status_row(
-                    "status-tasks",
-                    format!("{}: {tasks_active}", crate::i18n::localize("status_tasks")),
-                ),
-                status_row(
-                    "status-unread",
-                    format!("{}: {unread}", crate::i18n::localize("status_unread")),
-                ),
-                status_row(
-                    "status-connectivity",
-                    format!(
-                        "{}: {}",
-                        crate::i18n::localize("status_connectivity"),
-                        connectivity_state
-                            .map(connectivity_label)
-                            .unwrap_or_else(|| crate::i18n::localize("status_unknown"))
-                    ),
+                    "status-rom",
+                    format!("{}: {rom}", crate::i18n::localize("status_rom")),
                 ),
                 status_row(
                     "status-session",
@@ -206,21 +187,6 @@ fn separator(cx: &App) -> Div {
         .px_2()
         .text_color(cx.theme().foreground.opacity(0.45))
         .child("·")
-}
-
-fn connectivity_label(state: &connectivity::ConnectivityState) -> String {
-    match state {
-        connectivity::ConnectivityState::Online => {
-            crate::i18n::localize("status_connectivity_online")
-        }
-        connectivity::ConnectivityState::Offline => {
-            crate::i18n::localize("status_connectivity_offline")
-        }
-        connectivity::ConnectivityState::CaptiveOrFiltered => {
-            crate::i18n::localize("status_connectivity_captive")
-        }
-        connectivity::ConnectivityState::Unknown => crate::i18n::localize("status_unknown"),
-    }
 }
 
 #[cfg(feature = "updater")]

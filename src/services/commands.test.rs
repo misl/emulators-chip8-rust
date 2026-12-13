@@ -12,8 +12,6 @@ const ALL_COMMAND_IDS: &[CommandId] = &[
     CommandId::OpenSystemControls,
     CommandId::ThemeLight,
     CommandId::ThemeDark,
-    CommandId::StartDemoTask,
-    CommandId::CheckConnectivity,
     CommandId::CopyDiagnostics,
     CommandId::OpenLogsFolder,
     CommandId::OpenConfigFolder,
