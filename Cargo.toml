@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 description = "CHIP-8 emulator with a GPUI front end"
-license = "Apache-2.0"
+license = "PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial"
 
 [features]
 default = ["about", "core", "error-playground", "home", "settings"]
