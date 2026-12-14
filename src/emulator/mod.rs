@@ -169,10 +169,6 @@ impl Chip8 {
 
         if self.st > 0 {
             self.st -= 1;
-            if self.st == 0 {
-                // TODO BEEP
-                println!("BEEP");
-            }
         }
     }
 
