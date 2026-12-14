@@ -1,3 +1,5 @@
+mod beeper;
+
 use std::time::Duration;
 
 use gpui_kit::component::{
@@ -8,20 +10,27 @@ use gpui_kit::component::{
 use gpui_kit::{prelude::*, *};
 
 use crate::emulator::Chip8;
+use crate::platform::clock::Instant;
+use beeper::Beeper;
 
 const TICKS_PER_FRAME: usize = 10;
-const FRAME: Duration = Duration::from_micros(16_667);
+/// The delay and sound timers count down at 60 Hz.
+const FRAMES_PER_SECOND: u64 = 60;
+const NANOS_PER_SECOND: u64 = 1_000_000_000;
+/// After a stall longer than this many frames, drop the backlog instead of
+/// running a burst of catch-up frames.
+const MAX_CATCH_UP_FRAMES: u64 = 3;
 
 const ROMS: &[(&str, &[u8])] = &[
-    ("IBM Logo", include_bytes!("../../../roms/IBM_LOGO")),
-    ("Pong", include_bytes!("../../../roms/PONG")),
-    ("Breakout", include_bytes!("../../../roms/Breakout (by Carmelo Cortez0(1979).ch8")),
-    ("Floppy Bird", include_bytes!("../../../roms/Floppy Bird (by Micheal Wales)(2014).ch8")),
-    ("Tank", include_bytes!("../../../roms/TANK")),
-    ("Tic-Tac-Toe", include_bytes!("../../../roms/TICTAC")),
-    ("Maze", include_bytes!("../../../roms/MAZE")),
-    ("Blinky", include_bytes!("../../../roms/BLINKY")),
-    ("15 Puzzle", include_bytes!("../../../roms/15PUZZLE")),
+    ("IBM Logo", include_bytes!("../../../../roms/IBM_LOGO")),
+    ("Pong", include_bytes!("../../../../roms/PONG")),
+    ("Breakout", include_bytes!("../../../../roms/Breakout (by Carmelo Cortez0(1979).ch8")),
+    ("Floppy Bird", include_bytes!("../../../../roms/Floppy Bird (by Micheal Wales)(2014).ch8")),
+    ("Tank", include_bytes!("../../../../roms/TANK")),
+    ("Tic-Tac-Toe", include_bytes!("../../../../roms/TICTAC")),
+    ("Maze", include_bytes!("../../../../roms/MAZE")),
+    ("Blinky", include_bytes!("../../../../roms/BLINKY")),
+    ("15 Puzzle", include_bytes!("../../../../roms/15PUZZLE")),
 ];
 
 /// Name of the loaded ROM, published for the status bar.
@@ -33,6 +42,7 @@ pub struct EmulatorPage {
     emulator: Chip8,
     rom: usize,
     paused: bool,
+    beeper: Beeper,
     focus_handle: FocusHandle,
     _frame_task: Task<()>,
 }
@@ -42,17 +52,34 @@ impl EmulatorPage {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
         let frame_task = cx.spawn(async move |this, cx: &mut AsyncApp| {
+            // Deadlines come from a monotonic clock, not from sleeping a fixed
+            // period after each frame, so work time and timer jitter cannot
+            // accumulate into a slower-than-60 Hz drift.
+            let start = Instant::now();
+            let mut frames_done: u64 = 0;
             loop {
-                cx.background_executor().timer(FRAME).await;
-                if this.update(cx, |this, cx| this.step_frame(cx)).is_err() {
-                    break;
+                let elapsed = start.elapsed().as_nanos() as u64;
+                let frames_due = elapsed * FRAMES_PER_SECOND / NANOS_PER_SECOND;
+                let behind = frames_due.saturating_sub(frames_done);
+                if behind > 0 {
+                    let run = behind.min(MAX_CATCH_UP_FRAMES);
+                    frames_done = frames_due;
+                    if this.update(cx, |this, cx| this.run_frames(run, cx)).is_err() {
+                        break;
+                    }
                 }
+                let next_frame = (frames_done + 1) * NANOS_PER_SECOND / FRAMES_PER_SECOND;
+                let wait = next_frame.saturating_sub(start.elapsed().as_nanos() as u64);
+                cx.background_executor()
+                    .timer(Duration::from_nanos(wait.max(1_000_000)))
+                    .await;
             }
         });
         let mut page = Self {
             emulator: Chip8::new(),
             rom: 0,
             paused: false,
+            beeper: Beeper::new(),
             focus_handle,
             _frame_task: frame_task,
         };
@@ -64,18 +91,29 @@ impl EmulatorPage {
         self.rom = index;
         cx.set_global(SelectedRom(ROMS[index].0.into()));
         self.emulator.reset();
+        self.beeper.silence();
         self.emulator.load(ROMS[index].1);
     }
 
-    fn step_frame(&mut self, cx: &mut Context<Self>) {
+    fn run_frames(&mut self, frames: u64, cx: &mut Context<Self>) {
         if self.paused {
             return;
         }
+        for _ in 0..frames {
+            self.step_frame();
+        }
+        cx.notify();
+    }
+
+    fn step_frame(&mut self) {
         for _ in 0..TICKS_PER_FRAME {
             self.emulator.tick();
         }
+        // Sample before the timer runs so a sound timer of 1 still beeps once.
+        if self.emulator.st > 0 {
+            self.beeper.sound_frame();
+        }
         self.emulator.tick_timers();
-        cx.notify();
     }
 }
 
@@ -170,6 +208,7 @@ impl Render for EmulatorPage {
                         .label(if self.paused { "Resume" } else { "Pause" })
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.paused = !this.paused;
+                            this.beeper.silence();
                             this.focus_handle.focus(window, cx);
                             cx.notify();
                         })),
