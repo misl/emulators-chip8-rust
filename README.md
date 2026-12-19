@@ -54,11 +54,8 @@ Two constants at the top of [src/main.rs](src/main.rs) can be changed:
 
 ## License
 
-Dual licensed:
-
-- **Noncommercial use:** [PolyForm Noncommercial License 1.0.0](LICENSE).
-- **Commercial use:** requires a separate license; see [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
+Licensed under the [Apache License, Version 2.0](LICENSE).
 
 The bundled ROMs in [roms/](roms) are third-party works and are not covered by
-these licenses. The application shell is generated from gpui-starter (MIT); see
+this license. The application shell is generated from gpui-starter (MIT); see
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
