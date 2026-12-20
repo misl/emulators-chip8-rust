@@ -1,3 +1,4 @@
+pub mod beeper;
 pub mod display;
 pub mod instructions;
 
@@ -13,6 +14,7 @@ use crate::emulator::instructions::timer;
 use crate::emulator::instructions::sound;
 use crate::emulator::instructions::memory;
 
+use crate::emulator::beeper::{Beeper, SilentBeeper};
 use crate::emulator::display::Display;
 // use instructions;
 
@@ -54,6 +56,7 @@ pub struct Chip8 {
     pub stack: [u16; STACK_SIZE],                       // Call stack
     pub display: Display,
     pub keys: [bool; NUM_KEYS],                         // keys with pressed state
+    pub beeper: Box<dyn Beeper>,                        // On while the sound timer runs
 }
 
 // See http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#0.0
@@ -97,6 +100,10 @@ pub struct Chip8 {
 // Fx65   - LD Vx, [I]
 impl Chip8 {
     pub fn new() -> Self {
+        Self::with_beeper(Box::new(SilentBeeper::default()))
+    }
+
+    pub fn with_beeper(beeper: Box<dyn Beeper>) -> Self {
         let mut emulator = Self {
             v: [0; NUM_REGISTERS],
             i: 0,
@@ -108,6 +115,7 @@ impl Chip8 {
             stack: [0; STACK_SIZE],
             display: Display::new(),
             keys: [false; NUM_KEYS],
+            beeper,
         };
 
         emulator.ram[..FONTSET_SIZE].copy_from_slice(&FONTSET);
@@ -126,6 +134,7 @@ impl Chip8 {
         self.stack = [0; STACK_SIZE];
         self.display.cls();
         self.keys = [false; NUM_KEYS];
+        self.beeper.turn_off();
 
         self.ram[..FONTSET_SIZE].copy_from_slice(&FONTSET);
     }
@@ -163,13 +172,8 @@ impl Chip8 {
     }
 
     pub fn tick_timers(&mut self) {
-        if self.dt > 0 {
-            self.dt -= 1;
-        }
-
-        if self.st > 0 {
-            self.st -= 1;
-        }
+        timer::dec_dt(self);
+        sound::dec_st(self);
     }
 
     fn fetch_opcode(&mut self) -> u16 {
