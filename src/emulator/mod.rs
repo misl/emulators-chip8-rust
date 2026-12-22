@@ -134,7 +134,9 @@ impl Chip8 {
         self.stack = [0; STACK_SIZE];
         self.display.cls();
         self.keys = [false; NUM_KEYS];
-        self.beeper.turn_off();
+        if self.beeper.is_on() {
+            self.beeper.turn_off();
+        }
 
         self.ram[..FONTSET_SIZE].copy_from_slice(&FONTSET);
     }

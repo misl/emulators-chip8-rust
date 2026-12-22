@@ -5,13 +5,22 @@ use gpui_kit::{
 };
 
 use crate::accessibility::A11yExt;
-use crate::{features::pages::SelectedRom, routes::AppRoute};
+use crate::{
+    features::pages::{BeeperStatus, SelectedRom},     routes::AppRoute,
+};
 
 pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
     let rom = cx
         .try_global::<SelectedRom>()
         .map(|rom| rom.0.to_string())
         .unwrap_or_else(|| crate::i18n::localize("status_none"));
+    let beeper = crate::i18n::localize(
+        if cx.try_global::<BeeperStatus>().is_some_and(|b| b.0) {
+            "status_on"
+        } else {
+            "status_off"
+        },
+    );
 
     #[cfg(feature = "notifications")]
     let degraded = cx
@@ -109,6 +118,10 @@ pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
                 status_row(
                     "status-rom",
                     format!("{}: {rom}", crate::i18n::localize("status_rom")),
+                ),
+                status_row(
+                    "status-beeper",
+                    format!("{}: {beeper}", crate::i18n::localize("status_beeper")),
                 ),
                 status_row(
                     "status-session",

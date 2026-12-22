@@ -1,3 +1,4 @@
+mod beeper;
 
 use std::time::Duration;
 
@@ -36,6 +37,19 @@ pub struct SelectedRom(pub SharedString);
 
 impl Global for SelectedRom {}
 
+/// Whether the beeper is on, published for the status bar.
+pub struct BeeperStatus(pub bool);
+
+impl Global for BeeperStatus {}
+
+/// Publishes the beeper state, only when it changed so the status bar is not
+/// redrawn every frame.
+fn publish_beeper(on: bool, cx: &mut App) {
+    if cx.try_global::<BeeperStatus>().map(|b| b.0) != Some(on) {
+        cx.set_global(BeeperStatus(on));
+    }
+}
+
 pub struct EmulatorPage {
     emulator: Chip8,
     rom: usize,
@@ -73,7 +87,7 @@ impl EmulatorPage {
             }
         });
         let mut page = Self {
-            emulator: Chip8::new(),
+            emulator: Chip8::with_beeper(beeper::create()),
             rom: 0,
             paused: false,
             focus_handle,
@@ -88,6 +102,7 @@ impl EmulatorPage {
         cx.set_global(SelectedRom(ROMS[index].0.into()));
         self.emulator.reset();
         self.emulator.load(ROMS[index].1);
+        publish_beeper(self.emulator.beeper.is_on(), cx);
     }
 
     fn run_frames(&mut self, frames: u64, cx: &mut Context<Self>) {
@@ -97,6 +112,7 @@ impl EmulatorPage {
         for _ in 0..frames {
             self.step_frame();
         }
+        publish_beeper(self.emulator.beeper.is_on(), cx);
         cx.notify();
     }
 
@@ -199,6 +215,16 @@ impl Render for EmulatorPage {
                         .label(if self.paused { "Resume" } else { "Pause" })
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.paused = !this.paused;
+                            // Silence the tone while paused; resume it if the sound timer is still running.
+                            let beeping = !this.paused && this.emulator.st > 0;
+                            if beeping != this.emulator.beeper.is_on() {
+                                if beeping {
+                                    this.emulator.beeper.turn_on();
+                                } else {
+                                    this.emulator.beeper.turn_off();
+                                }
+                            }
+                            publish_beeper(this.emulator.beeper.is_on(), cx);
                             this.focus_handle.focus(window, cx);
                             cx.notify();
                         })),

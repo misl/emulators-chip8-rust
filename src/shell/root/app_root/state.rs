@@ -182,6 +182,7 @@ impl AppRoot {
         #[cfg(feature = "notifications")]
         notify_on::<crate::notifications::inbox::NotificationInboxState>(cx).detach();
         notify_on::<crate::features::pages::SelectedRom>(cx).detach();
+        notify_on::<crate::features::pages::BeeperStatus>(cx).detach();
         #[cfg(feature = "auth-core")]
         notify_on::<crate::session::SessionSnapshot>(cx).detach();
         #[cfg(feature = "updater")]
