@@ -27,6 +27,9 @@ struct Tone {
     phase_step: f32,
     gain: f32,
     gain_step: f32,
+    min_samples: u32,
+    elapsed: u32,
+    active: bool,
 }
 
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
@@ -34,6 +37,8 @@ impl Tone {
     const FREQUENCY: f32 = 440.0;
     const VOLUME: f32 = 0.12;
     const RAMP_SECONDS: f32 = 0.005;
+    /// Every beep sounds at least this long, so very short beeps stay audible.
+    const MIN_SECONDS: f32 = 0.1;
 
     fn new(sample_rate: f32) -> Self {
         Self {
@@ -41,11 +46,22 @@ impl Tone {
             phase_step: Self::FREQUENCY / sample_rate,
             gain: 0.0,
             gain_step: Self::VOLUME / (Self::RAMP_SECONDS * sample_rate),
+            min_samples: (Self::MIN_SECONDS * sample_rate) as u32,
+            elapsed: 0,
+            active: false,
         }
     }
 
     fn next(&mut self, on: bool) -> f32 {
-        let target = if on { Self::VOLUME } else { 0.0 };
+        let sounding = on || (self.active && self.elapsed < self.min_samples);
+        if sounding {
+            if !self.active {
+                self.elapsed = 0;
+            }
+            self.elapsed = self.elapsed.saturating_add(1);
+        }
+        self.active = sounding;
+        let target = if sounding { Self::VOLUME } else { 0.0 };
         if self.gain < target {
             self.gain = (self.gain + self.gain_step).min(target);
         } else if self.gain > target {
@@ -69,6 +85,7 @@ mod native {
 
     use super::{Beeper, Tone};
 
+    const BUFFER_FRAMES: u32 = 512;
     const LOG: &str = "gpui_starter::emulator::sound";
 
     /// Plays a tone on the default output device while it is on. The stream
@@ -143,21 +160,43 @@ mod native {
         T: SizedSample + FromSample<f32>,
     {
         let channels = config.channels as usize;
-        let mut tone = Tone::new(config.sample_rate as f32);
-        device
-            .build_output_stream(
-                config,
-                move |data: &mut [T], _: &OutputCallbackInfo| {
-                    let on = on.load(Ordering::Relaxed);
+        let sample_rate = config.sample_rate as f32;
+        // A small buffer keeps the tone close to the emulator state; fall back
+        // to the device default if it refuses.
+        let mut small = config.clone();
+        small.buffer_size = cpal::BufferSize::Fixed(BUFFER_FRAMES);
+        let mut last = Some(small);
+        loop {
+            let (cfg, fallback) = match last.take() {
+                Some(cfg) => (cfg, true),
+                None => (config.clone(), false),
+            };
+            let on = on.clone();
+            let mut tone = Tone::new(sample_rate);
+            let mut reported = false;
+            let result = device.build_output_stream(
+                cfg,
+                move |data: &mut [T], info: &OutputCallbackInfo| {
+                    if !reported {
+                        reported = true;
+                        let ts = info.timestamp();
+                        tracing::info!(target: LOG, frames = data.len() / channels, output_latency = ?ts.playback.duration_since(ts.callback), "first audio callback");
+                    }
+                    // Read the flag per frame so a change lands mid-buffer.
                     for frame in data.chunks_mut(channels) {
-                        let value = T::from_sample(tone.next(on));
+                        let value = T::from_sample(tone.next(on.load(Ordering::Relaxed)));
                         frame.fill(value);
                     }
                 },
                 |err| tracing::warn!(target: LOG, %err, "audio stream error"),
                 None,
-            )
-            .map_err(|e| e.to_string())
+            );
+            match result {
+                Ok(stream) => return Ok(stream),
+                Err(_) if fallback => continue,
+                Err(e) => return Err(e.to_string()),
+            }
+        }
     }
 }
 
@@ -183,9 +222,30 @@ mod tests {
     }
 
     #[test]
+    fn short_beep_sounds_for_minimum_length() {
+        let rate = 44_100.0;
+        let mut tone = Tone::new(rate);
+        // The beeper is on for only 10 ms.
+        run(&mut tone, true, 441);
+        let out = run(&mut tone, false, 4_410);
+        let audible = out.iter().filter(|s| **s != 0.0).count();
+        let min = (Tone::MIN_SECONDS * rate) as usize;
+        assert!(audible > min - 441 - 300, "audible {audible}");
+        assert!(out.last() == Some(&0.0));
+    }
+
+    #[test]
+    fn long_beep_is_not_extended() {
+        let mut tone = Tone::new(44_100.0);
+        run(&mut tone, true, 20_000);
+        let out = run(&mut tone, false, 2_000);
+        assert!(out[500..].iter().all(|s| *s == 0.0));
+    }
+
+    #[test]
     fn ramps_down_to_silence() {
         let mut tone = Tone::new(44_100.0);
-        run(&mut tone, true, 2_000);
+        run(&mut tone, true, 5_000);
         let out = run(&mut tone, false, 2_000);
         assert!(out[1_000..].iter().all(|s| *s == 0.0));
     }
