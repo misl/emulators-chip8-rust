@@ -1,12 +1,13 @@
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::{
     AnyElement, App, Div, InteractiveElement as _, IntoElement, ParentElement as _, Role, Stateful,
-    Styled as _, accesskit::Live, div,
+    Styled as _, div,
 };
 
 use crate::accessibility::A11yExt;
 use crate::{
-    features::pages::{BeeperStatus, SelectedRom},     routes::AppRoute,
+    features::pages::{BeeperStatus, SelectedRom},
+    routes::AppRoute,
 };
 
 pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
@@ -21,24 +22,6 @@ pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
             "status_off"
         },
     );
-
-    #[cfg(feature = "notifications")]
-    let degraded = cx
-        .try_global::<crate::notifications::NativeNotificationState>()
-        .and_then(|s| s.snapshot.degraded_reason.as_deref())
-        .map(|reason| reason.to_string())
-        .unwrap_or_else(|| crate::i18n::localize("status_no"));
-    #[cfg(not(feature = "notifications"))]
-    let degraded = crate::i18n::localize("status_no");
-    #[cfg(feature = "notifications")]
-    let active_backend = cx
-        .try_global::<crate::notifications::NativeNotificationState>()
-        .map(|s| s.snapshot.active_backend.to_string())
-        .unwrap_or_else(|| "in-app only".to_string());
-    #[cfg(not(feature = "notifications"))]
-    let active_backend = "in-app only".to_string();
-    let latest_error = crate::error_surface::latest_message(cx)
-        .unwrap_or_else(|| crate::i18n::localize("status_none"));
 
     #[cfg(feature = "updater")]
     let updater_detail = {
@@ -64,32 +47,6 @@ pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
     };
     #[cfg(not(feature = "updater"))]
     let updater_detail: Option<String> = None;
-
-    #[cfg(feature = "auth-core")]
-    let session_label = {
-        use crate::session;
-        match cx
-            .try_global::<session::SessionSnapshot>()
-            .map(|s| &s.state)
-        {
-            Some(session::SessionState::SignedOut) => {
-                crate::i18n::localize("status_session_signed_out")
-            }
-            Some(session::SessionState::SigningIn) => {
-                crate::i18n::localize("status_session_signing_in")
-            }
-            Some(session::SessionState::SignedIn { account_label }) => format!(
-                "{}({account_label})",
-                crate::i18n::localize("status_session_signed_in")
-            ),
-            Some(session::SessionState::Error(error)) => {
-                format!("{}({error})", crate::i18n::localize("status_session_error"))
-            }
-            None => crate::i18n::localize("status_unknown"),
-        }
-    };
-    #[cfg(not(feature = "auth-core"))]
-    let session_label = crate::i18n::localize("status_unknown");
 
     let frame_time_el = render_frame_time(cx);
 
@@ -123,34 +80,6 @@ pub fn render(route: &AppRoute, cx: &App) -> impl IntoElement {
                     "status-beeper",
                     format!("{}: {beeper}", crate::i18n::localize("status_beeper")),
                 ),
-                status_row(
-                    "status-session",
-                    format!(
-                        "{}: {session_label}",
-                        crate::i18n::localize("status_session")
-                    ),
-                ),
-                status_row(
-                    "status-notifications",
-                    format!(
-                        "{}: {active_backend}",
-                        crate::i18n::localize("status_notifications")
-                    ),
-                ),
-                status_row(
-                    "status-degraded",
-                    format!("{}: {degraded}", crate::i18n::localize("status_degraded")),
-                ),
-                // New errors should be spoken; the rest of the bar is
-                // browse-only, so no other row is live.
-                status_row(
-                    "status-last-error",
-                    format!(
-                        "{}: {latest_error}",
-                        crate::i18n::localize("status_last_error")
-                    ),
-                )
-                .a11y_live(Live::Polite),
             ];
             if let Some(detail) = updater_detail {
                 children.push(status_row(

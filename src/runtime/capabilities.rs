@@ -30,7 +30,6 @@ impl Capability {
     pub const CANVAS_SHADERS: Self = Self("canvas_shaders");
     pub const COLLAB_CANVAS: Self = Self("collab_canvas");
     pub const COMMAND_REGISTRY: Self = Self("command_registry");
-    pub const CONNECTIVITY: Self = Self("connectivity");
     pub const DEEP_LINKS: Self = Self("deep_links");
     pub const DESKTOP_ACTIONS: Self = Self("desktop_actions");
     pub const DESKTOP_WIDGETS: Self = Self("desktop_widgets");

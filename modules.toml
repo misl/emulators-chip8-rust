@@ -20,7 +20,6 @@ files = [
   "src/services/mod.rs",
   "src/services/accessibility.rs",
   "src/services/commands.rs",
-  "src/services/connectivity.rs",
   "src/services/crash_report.rs",
   "src/services/desktop_actions.rs",
   "src/services/error_surface.rs",
@@ -72,7 +71,6 @@ deps = [
   "js-sys",
   "libc",
   "quick-xml",
-  "network-interface",
   "notify",
   "objc2",
   "objc2-app-kit",
@@ -105,7 +103,7 @@ requires = []
 conflicts = []
 platforms = ["any"]
 pages = []
-commands = ["ThemeLight", "ThemeDark", "StartDemoTask", "CheckConnectivity", "Undo", "Redo", "Restart"]
+commands = ["ThemeLight", "ThemeDark", "Undo", "Redo", "Restart"]
 locales = [
   "sidebar_",
   "status_",
@@ -119,7 +117,6 @@ locales = [
   "command_light_mode",
   "command_dark_mode",
   "command_start_demo_task",
-  "command_check_connectivity",
   "command_undo",
   "command_redo",
   "command_restart",
@@ -147,7 +144,6 @@ tests = [
   "src/features/command_palette.test.rs",
   "src/services/accessibility.test.rs",
   "src/services/commands.test.rs",
-  "src/services/connectivity.test.rs",
   "src/services/crash_report.test.rs",
   "src/services/error_surface.test.rs",
   "src/services/globals_budget.test.rs",
@@ -1430,7 +1426,6 @@ cargo_deps = [
   "js-sys",
   "libc",
   "quick-xml",
-  "network-interface",
   "notify",
   "objc2",
   "objc2-app-kit",

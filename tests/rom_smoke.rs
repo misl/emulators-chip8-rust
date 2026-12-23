@@ -19,7 +19,7 @@ fn ibm_logo_draws_pixels() {
 
 #[test]
 fn sound_timer_drives_beeper() {
-    use chip8::emulator::{Chip8, beeper::Beeper};
+    use chip8::emulator::Chip8;
 
     let mut emulator = Chip8::new();
     // V0 = 2; LD ST, V0

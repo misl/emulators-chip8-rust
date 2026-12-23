@@ -31,7 +31,6 @@ pub fn dec_st(emulator: &mut Chip8) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::emulator::beeper::Beeper;
 
     #[test]
     fn ld_st_vx() {

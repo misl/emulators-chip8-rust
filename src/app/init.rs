@@ -110,7 +110,6 @@ pub fn init(cx: &mut App) {
         Capability::NOTIFICATION_INBOX,
         Capability::BACKGROUND_TASKS,
         Capability::STATUS_BAR,
-        Capability::CONNECTIVITY,
         #[cfg(feature = "auth-core")]
         Capability::SESSION,
         Capability::FIRST_RUN,
@@ -233,6 +232,24 @@ pub fn init(cx: &mut App) {
         }
     }
 
+    // Re-apply the title bar menu's font size and border radius, which a theme
+    // switch would otherwise reset on every start.
+    if persisted.font_size.is_some() || persisted.radius.is_some() {
+        gpui_kit::component::Theme::update(cx, |theme| {
+            if let Some(size) = persisted.font_size {
+                theme.font_size = gpui_kit::px(size);
+            }
+            if let Some(radius) = persisted.radius {
+                theme.radius = gpui_kit::px(radius);
+                theme.radius_lg = if radius > 0.0 {
+                    gpui_kit::px(radius + 2.0)
+                } else {
+                    gpui_kit::px(0.0)
+                };
+            }
+        });
+    }
+
     if let Some(show) = persisted.scrollbar_show {
         // Routes through Theme::update, which already refreshes every window.
         gpui_kit::component::Theme::set_scrollbar_mode(show, cx);
@@ -241,8 +258,12 @@ pub fn init(cx: &mut App) {
     cx.observe_global::<gpui_kit::component::Theme>(move |cx| {
         let theme_name = cx.theme().theme_name().to_string();
         let scrollbar_show = cx.theme().scrollbar_mode;
+        let font_size = cx.theme().font_size.as_f32();
+        let radius = cx.theme().radius.as_f32();
         crate::app_state::update_config(cx, |config| {
             config.theme = theme_name;
+            config.font_size = Some(font_size);
+            config.radius = Some(radius);
             config.scrollbar_show = Some(scrollbar_show);
         });
     })
@@ -274,12 +295,8 @@ pub fn init(cx: &mut App) {
         cx.set_global(crate::services::tokio_runtime::TokioRuntimeGlobal(
             crate::services::tokio_runtime::TokioRuntime::new(),
         ));
-        crate::connectivity::initialize(cx);
         #[cfg(feature = "system-controls")]
         crate::system_controls::initialize(cx);
-        // Probe once at startup so the status bar and the update checker see
-        // a real state instead of Unknown (the updater refuses while Unknown).
-        crate::connectivity::check_now(cx);
         crate::desktop_actions::initialize(cx);
         crate::accessibility::initialize(cx);
         #[cfg(feature = "auth-core")]
@@ -350,7 +367,7 @@ pub fn init(cx: &mut App) {
     #[cfg(feature = "updater")]
     crate::services::updater::check_pending_swap(cx);
 
-    // Wasm bridges (hash router, favicon/title, connectivity) install after
+    // Wasm bridges (hash router, favicon/title) install after
     // the globals they observe exist; native builds skip this.
     #[cfg(target_family = "wasm")]
     startup_step!(cx, "web_integrations", {

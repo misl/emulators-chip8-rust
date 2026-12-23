@@ -5,7 +5,7 @@ use gpui_kit::component::{
     menu::{AppMenuBar, DropdownMenu as _},
 };
 use gpui_kit::{
-    Anchor, App, AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _,
+    Anchor, AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _,
     IntoElement, MouseButton, ParentElement as _, Render, Role, SharedString, Styled as _, Window,
     div, prelude::FluentBuilder as _, px,
 };
@@ -82,17 +82,6 @@ impl Render for AppTitleBar {
                             })
                             .child(self.settings.clone())
                             .child(
-                                Button::new("search")
-                                    .small()
-                                    .ghost()
-                                    .compact()
-                                    .icon(IconName::Search)
-                                    .accessibility_label(search_a11y_label(cx))
-                                    .on_click(|_, _, cx| {
-                                        crate::features::command_palette::open_launcher(cx);
-                                    }),
-                            )
-                            .child(
                                 Button::new("bell")
                                     .small()
                                     .ghost()
@@ -147,6 +136,9 @@ impl SettingsDropdown {
         // update() rebuilds the Base projection and refreshes every window,
         // not just this one; a manual window.refresh() would be partial.
         Theme::update(cx, |theme| theme.font_size = px(font_size.0 as f32));
+        // Theme::update does not notify global observers, so save explicitly.
+        let size = font_size.0 as f32;
+        crate::app_state::update_config(cx, |config| config.font_size = Some(size));
     }
 
     fn on_select_radius(
@@ -163,6 +155,8 @@ impl SettingsDropdown {
                 px(0.)
             };
         });
+        let radius = radius.0 as f32;
+        crate::app_state::update_config(cx, |config| config.radius = Some(radius));
     }
 }
 
@@ -216,14 +210,4 @@ impl Render for SettingsDropdown {
                     .anchor(Anchor::TopRight),
             )
     }
-}
-
-/// Announced name for the icon-only search button, derived from the
-/// ToggleSearch binding so the modifier matches the platform keymap.
-fn search_a11y_label(cx: &App) -> String {
-    format!(
-        "{} ({})",
-        crate::i18n::localize("titlebar_search"),
-        crate::app::keys::label(crate::app::keys::TOGGLE_SEARCH, cx.platform_info().os)
-    )
 }

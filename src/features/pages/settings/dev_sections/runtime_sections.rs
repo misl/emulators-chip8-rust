@@ -3,7 +3,6 @@ use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::button::Button;
 use gpui_kit::{prelude::*, *};
 
-use crate::connectivity;
 use crate::desktop_actions;
 #[cfg(feature = "auth-core")]
 use crate::secure_storage;
@@ -138,16 +137,6 @@ pub fn render_runtime_boundaries_section(
             "settings-runtime-boundaries-title",
             crate::i18n::localize("settings_runtime_boundaries"),
         ))
-        .child(
-            div().flex().flex_wrap().items_center().gap_2().child(
-                Button::new("connectivity-check-now")
-                    .outline()
-                    .label(crate::i18n::localize("settings_check_connectivity_now"))
-                    .on_click(|_, _, cx| {
-                        connectivity::check_now(cx);
-                    }),
-            ),
-        )
         .child(
             div()
                 .flex()
