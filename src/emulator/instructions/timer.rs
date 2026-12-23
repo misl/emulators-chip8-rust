@@ -18,6 +18,13 @@ pub fn ld_dt_vx(emulator: &mut Chip8, opcode: u16) {
     emulator.dt = emulator.v[x];
 }
 
+// Decrement the delay timer.
+//
+// Called at 60 Hz, not by an opcode. DT counts down to zero and stays there.
+pub fn dec_dt(emulator: &mut Chip8) {
+    emulator.dt = emulator.dt.saturating_sub(1);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -46,5 +53,17 @@ mod tests {
 
         // then
         assert_eq!(emulator.v[4], emulator.dt);
+    }
+
+    #[test]
+    fn dec_dt() {
+        let mut emulator = Chip8::new();
+        emulator.dt = 2;
+
+        super::dec_dt(&mut emulator);
+        assert_eq!(emulator.dt, 1);
+        super::dec_dt(&mut emulator);
+        super::dec_dt(&mut emulator);
+        assert_eq!(emulator.dt, 0);
     }
 }

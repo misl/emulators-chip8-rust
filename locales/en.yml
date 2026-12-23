@@ -183,11 +183,14 @@ sidebar_expand: Expand sidebar
 sidebar_main_navigation: Main navigation
 sidebar_navigation: Navigation
 status_a11y: Status
+status_beeper: Beeper
 status_degraded: Degraded
 status_last_error: LastError
-status_no: No
+status_no: "No"
 status_none: None
 status_notifications: Notifications
+status_off: "Off"
+status_on: "On"
 status_rom: ROM
 status_route: Route
 status_session: Session

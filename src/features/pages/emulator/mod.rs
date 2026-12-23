@@ -11,7 +11,6 @@ use gpui_kit::{prelude::*, *};
 
 use crate::emulator::Chip8;
 use crate::platform::clock::Instant;
-use beeper::Beeper;
 
 const TICKS_PER_FRAME: usize = 10;
 /// The delay and sound timers count down at 60 Hz.
@@ -38,11 +37,23 @@ pub struct SelectedRom(pub SharedString);
 
 impl Global for SelectedRom {}
 
+/// Whether the beeper is on, published for the status bar.
+pub struct BeeperStatus(pub bool);
+
+impl Global for BeeperStatus {}
+
+/// Publishes the beeper state, only when it changed so the status bar is not
+/// redrawn every frame.
+fn publish_beeper(on: bool, cx: &mut App) {
+    if cx.try_global::<BeeperStatus>().map(|b| b.0) != Some(on) {
+        cx.set_global(BeeperStatus(on));
+    }
+}
+
 pub struct EmulatorPage {
     emulator: Chip8,
     rom: usize,
     paused: bool,
-    beeper: Beeper,
     focus_handle: FocusHandle,
     _frame_task: Task<()>,
 }
@@ -76,10 +87,9 @@ impl EmulatorPage {
             }
         });
         let mut page = Self {
-            emulator: Chip8::new(),
+            emulator: Chip8::with_beeper(beeper::create()),
             rom: 0,
             paused: false,
-            beeper: Beeper::new(),
             focus_handle,
             _frame_task: frame_task,
         };
@@ -91,8 +101,8 @@ impl EmulatorPage {
         self.rom = index;
         cx.set_global(SelectedRom(ROMS[index].0.into()));
         self.emulator.reset();
-        self.beeper.silence();
         self.emulator.load(ROMS[index].1);
+        publish_beeper(self.emulator.beeper.is_on(), cx);
     }
 
     fn run_frames(&mut self, frames: u64, cx: &mut Context<Self>) {
@@ -102,16 +112,13 @@ impl EmulatorPage {
         for _ in 0..frames {
             self.step_frame();
         }
+        publish_beeper(self.emulator.beeper.is_on(), cx);
         cx.notify();
     }
 
     fn step_frame(&mut self) {
         for _ in 0..TICKS_PER_FRAME {
             self.emulator.tick();
-        }
-        // Sample before the timer runs so a sound timer of 1 still beeps once.
-        if self.emulator.st > 0 {
-            self.beeper.sound_frame();
         }
         self.emulator.tick_timers();
     }
@@ -208,7 +215,16 @@ impl Render for EmulatorPage {
                         .label(if self.paused { "Resume" } else { "Pause" })
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.paused = !this.paused;
-                            this.beeper.silence();
+                            // Silence the tone while paused; resume it if the sound timer is still running.
+                            let beeping = !this.paused && this.emulator.st > 0;
+                            if beeping != this.emulator.beeper.is_on() {
+                                if beeping {
+                                    this.emulator.beeper.turn_on();
+                                } else {
+                                    this.emulator.beeper.turn_off();
+                                }
+                            }
+                            publish_beeper(this.emulator.beeper.is_on(), cx);
                             this.focus_handle.focus(window, cx);
                             cx.notify();
                         })),

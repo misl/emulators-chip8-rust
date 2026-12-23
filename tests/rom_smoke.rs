@@ -16,3 +16,22 @@ fn ibm_logo_draws_pixels() {
     }
     assert!(lit > 0, "no pixels lit, pc={:#x}", emu.pc);
 }
+
+#[test]
+fn sound_timer_drives_beeper() {
+    use chip8::emulator::{Chip8, beeper::Beeper};
+
+    let mut emulator = Chip8::new();
+    // V0 = 2; LD ST, V0
+    emulator.load(&[0x60, 0x02, 0xF0, 0x18]);
+    assert!(!emulator.beeper.is_on());
+
+    emulator.tick();
+    emulator.tick();
+    assert!(emulator.beeper.is_on());
+
+    emulator.tick_timers();
+    assert!(emulator.beeper.is_on());
+    emulator.tick_timers();
+    assert!(!emulator.beeper.is_on());
+}
