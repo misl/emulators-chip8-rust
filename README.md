@@ -17,7 +17,7 @@ The app opens on the **Gallery**. Pick a ROM to open it in the emulator, then us
 
 In debug mode the right pane shows the registers (values changed by the last instruction are highlighted) and the disassembled ROM. You can step one instruction at a time, set breakpoints in the gutter and run to the next one, and search for a mnemonic.
 
-Some ROMs are included in [roms/chip8/](roms/chip8): 15 Puzzle, Blinky, Breakout, Floppy Bird, IBM Logo, Maze, Pong, Tank and Tic-Tac-Toe. Any standard CHIP-8 ROM should work.
+Some ROMs are included in [roms/chip8/](roms/chip8): 15 Puzzle, Blinky, Breakout, Floppy Bird, IBM Logo, Maze, Merlin, Missile, Pong, Tank and Tic-Tac-Toe. Any standard CHIP-8 ROM should work.
 
 Each ROM has its own folder, `roms/<system>/<name>/`, with three files:
 

@@ -27,5 +27,5 @@ fn every_rom_folder_is_complete() {
         }
         count += 1;
     }
-    assert_eq!(count, 9);
+    assert_eq!(count, 11);
 }

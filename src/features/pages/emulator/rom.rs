@@ -157,7 +157,7 @@ mod tests {
     #[test]
     fn every_bundled_rom_loads() {
         let roms = load_all();
-        assert_eq!(roms.len(), 9);
+        assert_eq!(roms.len(), 11);
         assert!(roms.iter().all(|rom| !rom.bytes.is_empty()));
         assert!(roms.iter().all(|rom| rom.picture.is_some()));
     }

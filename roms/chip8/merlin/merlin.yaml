@@ -1,0 +1,20 @@
+# CHIP-8 ROM details. Loaded at startup together with merlin.ch8 in this folder.
+name: "Merlin"
+description: "Memory game in the style of the Merlin/Simon toys: repeat the growing sequence of flashing squares."
+author: "David Winter"
+url: "https://github.com/kripod/chip8-roms/tree/master/games"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "4"
+    key: "q"
+    action: "Top-left square"
+  - pad: "5"
+    key: "w"
+    action: "Top-right square"
+  - pad: "7"
+    key: "a"
+    action: "Bottom-left square"
+  - pad: "8"
+    key: "s"
+    action: "Bottom-right square"
+notes: "Keys are the default keypad layout. The ROM waits for keypad 4, 5, 7 or 8, one per square of the 2x2 board. Author and source are from the ROM's own title text and the common CHIP-8 game collections; they were not checked against an original file."

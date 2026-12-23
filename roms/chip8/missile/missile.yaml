@@ -1,0 +1,11 @@
+# CHIP-8 ROM details. Loaded at startup together with missile.ch8 in this folder.
+name: "Missile"
+description: "Shoot the moving targets with a missile fired from the bottom of the screen; you have a limited number of shots."
+author: "David Winter"
+url: "https://github.com/alexanderdickson/Chip-8-Emulator/blob/master/roms/MISSILE"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "8"
+    key: "space"
+    action: "Fire missile"
+notes: "Keypad 8 (S on the default layout) is the only key the ROM reads. The ROM's title text reads 'MISSILE by David WINTER'; the game description is inferred from its code."
