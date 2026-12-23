@@ -972,6 +972,7 @@ dependencies = [
  "rust-embed",
  "rust-i18n",
  "serde",
+ "serde-saphyr",
  "serde_json",
  "single-instance",
  "sys-locale",

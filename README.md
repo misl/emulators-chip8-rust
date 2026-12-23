@@ -21,7 +21,15 @@ cargo run --release -- roms/PONG
 
 Press `Esc` or close the window to quit.
 
-Some ROMs are included in [roms/](roms): `15PUZZLE`, `BLINKY`, `Breakout`, `Floppy Bird`, `IBM_LOGO`, `MAZE`, `PONG`, `TANK` and `TICTAC`. Any standard CHIP-8 ROM should work.
+Some ROMs are included in [roms/chip8/](roms/chip8): 15 Puzzle, Blinky, Breakout, Floppy Bird, IBM Logo, Maze, Pong, Tank and Tic-Tac-Toe. Any standard CHIP-8 ROM should work.
+
+Each ROM has its own folder, `roms/<system>/<name>/`, with three files:
+
+- `<name>.ch8`: the ROM.
+- `<name>.yaml`: its details: `name`, `description`, `author`, `year`, `url` (where it was published), `controls` (extra keyboard bindings, each with a keypad `pad`, a `key` and an `action`) and `notes`.
+- `<name>.png`: a picture of the ROM running. `cargo run --example screenshot` regenerates them.
+
+The folder is embedded in the program, so adding a ROM means adding a folder and rebuilding.
 
 ## Controls
 
@@ -50,7 +58,7 @@ Two constants at the top of [src/main.rs](src/main.rs) can be changed:
 - [src/emulator.rs](src/emulator.rs): CPU state, memory, fetch/decode/execute loop and timers
 - [src/display.rs](src/display.rs): 64×32 monochrome frame buffer
 - [src/instructions/](src/instructions): opcode implementations, grouped by category
-- [roms/](roms): sample ROMs
+- [roms/](roms): sample ROMs, one folder per ROM
 
 ## License
 

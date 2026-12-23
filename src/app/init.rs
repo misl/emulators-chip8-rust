@@ -538,11 +538,36 @@ pub fn init(cx: &mut App) {
     );
 }
 
+/// Quit, then give the event loop something to wake up for. On Linux, GPUI's
+/// `quit()` only raises calloop's stop flag, which the loop checks after its
+/// next wake-up; with nothing else pending it can sit idle for seconds or
+/// minutes before the shutdown hooks run. A foreground task wakes it at once.
+fn quit_and_wake(cx: &mut App) {
+    cx.quit();
+    cx.spawn(async move |_| {
+        crate::lifecycle::trace_shutdown("event loop woken after quit");
+    })
+    .detach();
+}
+
 /// Drain-then-flush shutdown shared by the Quit action and the last-window
 /// close path, which has no window left to route an action through.
 pub(crate) fn quit_app(cx: &mut App) {
     crate::lifecycle::set_shutdown_step("begin_shutdown", cx);
     crate::lifecycle::set_stage(crate::lifecycle::LifecycleStage::ShuttingDown, cx);
+
+    // Nothing to wait for: quit right now. Going through a spawned task here
+    // can stall for a minute when the last window just closed, because with no
+    // window left nothing wakes the event loop to poll it. The app-quit hook
+    // still runs every flush. A configured crash-report endpoint takes the
+    // slow path, since its upload must be awaited beyond the hook's budget.
+    if crate::tasks::active_count(cx) == 0
+        && crate::crash_report::snapshot(cx).upload_endpoint.is_empty()
+    {
+        crate::lifecycle::set_shutdown_step("quit", cx);
+        quit_and_wake(cx);
+        return;
+    }
 
     crate::lifecycle::set_shutdown_step("drain_tasks", cx);
 
@@ -550,15 +575,17 @@ pub(crate) fn quit_app(cx: &mut App) {
 
     cx.spawn(async move |cx| {
         drain.await;
+        crate::lifecycle::trace_shutdown("drain finished");
 
         // The final crash flush is awaited here because on_app_quit
         // futures only get gpui's 200ms SHUTDOWN_TIMEOUT.
         let crash_flush = cx.update(crate::crash_report::shutdown);
         crash_flush.await;
+        crate::lifecycle::trace_shutdown("crash flush finished");
 
         cx.update(|cx| {
             crate::lifecycle::set_shutdown_step("quit", cx);
-            cx.quit();
+            quit_and_wake(cx);
         });
     })
     .detach();

@@ -1,0 +1,11 @@
+# CHIP-8 ROM details. Loaded at startup together with floppy-bird.ch8 in this folder.
+name: "Floppy Bird"
+description: "Flappy Bird clone: keep the bird in the air and fly through the gaps."
+author: "Micheal Wales"
+year: 2014
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "5"
+    key: "space"
+    action: "Flap"
+notes: "No published source found. Author and year taken from the original file name."

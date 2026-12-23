@@ -60,9 +60,29 @@ pub fn set_startup_step(step: impl Into<String>, cx: &mut App) {
     state.updated_at = AppTimestamp::now();
 }
 
+/// With `CHIP8_TRACE_SHUTDOWN=1`, prints the time since shutdown began to
+/// stderr (the log file is already closed during the last steps). Used to
+/// find out where a slow quit spends its time.
+#[cfg(not(target_family = "wasm"))]
+pub fn trace_shutdown(label: &str) {
+    use std::sync::OnceLock;
+    use std::time::Instant;
+    static START: OnceLock<Instant> = OnceLock::new();
+    if std::env::var_os("CHIP8_TRACE_SHUTDOWN").is_none() {
+        return;
+    }
+    let elapsed = START.get_or_init(Instant::now).elapsed();
+    eprintln!("[shutdown +{:>6.1} ms] {label}", elapsed.as_secs_f64() * 1000.0);
+}
+
+#[cfg(target_family = "wasm")]
+pub fn trace_shutdown(_label: &str) {}
+
 pub fn set_shutdown_step(step: impl Into<String>, cx: &mut App) {
+    let step = step.into();
+    trace_shutdown(&step);
     let state = cx.default_global::<LifecycleState>();
-    state.shutdown_step = Some(step.into());
+    state.shutdown_step = Some(step);
     state.updated_at = AppTimestamp::now();
 }
 

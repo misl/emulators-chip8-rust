@@ -1,0 +1,22 @@
+# CHIP-8 ROM details. Loaded at startup together with tank.ch8 in this folder.
+name: "Tank"
+description: "Tank shooting game: move around the field and fire."
+url: "https://github.com/kripod/chip8-roms/blob/master/games/Tank.ch8"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "8"
+    key: "up"
+    action: "Move up"
+  - pad: "2"
+    key: "down"
+    action: "Move down"
+  - pad: "4"
+    key: "left"
+    action: "Move left"
+  - pad: "6"
+    key: "right"
+    action: "Move right"
+  - pad: "5"
+    key: "space"
+    action: "Fire"
+notes: "Actions follow the keypad layout (2 up, 8 down, 4 left, 6 right, 5 fire) and are inferred from the keys the ROM tests, not confirmed."

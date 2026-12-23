@@ -1,0 +1,8 @@
+# CHIP-8 ROM details. Loaded at startup together with maze.ch8 in this folder.
+name: "Maze"
+description: "Draws an endless random maze."
+author: "David Winter"
+url: "https://github.com/loktar00/chip8/blob/master/roms/Maze%20%5BDavid%20Winter%2C%20199x%5D.ch8"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls: []
+notes: "Author from the source collection's description file. Takes no input."

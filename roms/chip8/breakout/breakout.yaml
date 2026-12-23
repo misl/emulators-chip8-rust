@@ -1,0 +1,15 @@
+# CHIP-8 ROM details. Loaded at startup together with breakout.ch8 in this folder.
+name: "Breakout"
+description: "Bounce the ball off the paddle and clear all the bricks."
+author: "Carmelo Cortez"
+year: 1979
+url: "https://github.com/loktar00/chip8/blob/master/roms/Breakout%20%5BCarmelo%20Cortez%2C%201979%5D.ch8"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "4"
+    key: "left"
+    action: "Paddle left"
+  - pad: "6"
+    key: "right"
+    action: "Paddle right"
+notes: "Author and year taken from the file name in the source collection."

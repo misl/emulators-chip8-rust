@@ -1,7 +1,7 @@
 mod render;
 mod state;
 
-pub use state::AppRoot;
+pub use state::{ActivePage, AppRoot};
 
 use gpui_kit::*;
 
