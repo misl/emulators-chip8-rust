@@ -4,19 +4,43 @@
 //! when no audio device can be opened, it returns a [`SilentBeeper`] instead,
 //! so the emulator keeps running without sound.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use crate::emulator::beeper::{Beeper, SilentBeeper};
 
+/// Turns the emulator's sound on or off without touching the beeper's own
+/// state: a muted beeper still reports on and off as the program asks, it
+/// just makes no noise.
+#[derive(Clone)]
+pub struct SoundSwitch(Arc<AtomicBool>);
+
+impl SoundSwitch {
+    fn new() -> Self {
+        Self(Arc::new(AtomicBool::new(true)))
+    }
+
+    pub fn is_enabled(&self) -> bool {
+        self.0.load(Ordering::Relaxed)
+    }
+
+    pub fn set_enabled(&self, enabled: bool) {
+        self.0.store(enabled, Ordering::Relaxed);
+    }
+}
+
 #[cfg(not(target_family = "wasm"))]
-pub fn create() -> Box<dyn Beeper> {
-    match native::AudioBeeper::new() {
-        Some(beeper) => Box::new(beeper),
-        None => Box::new(SilentBeeper::default()),
+pub fn create() -> (Box<dyn Beeper>, SoundSwitch) {
+    let switch = SoundSwitch::new();
+    match native::AudioBeeper::new(switch.0.clone()) {
+        Some(beeper) => (Box::new(beeper), switch),
+        None => (Box::new(SilentBeeper::default()), switch),
     }
 }
 
 #[cfg(target_family = "wasm")]
-pub fn create() -> Box<dyn Beeper> {
-    Box::new(SilentBeeper::default())
+pub fn create() -> (Box<dyn Beeper>, SoundSwitch) {
+    (Box::new(SilentBeeper::default()), SoundSwitch::new())
 }
 
 /// A 440 Hz square wave whose volume ramps towards a target, so switching it
@@ -96,9 +120,9 @@ mod native {
     }
 
     impl AudioBeeper {
-        pub fn new() -> Option<Self> {
+        pub fn new(enabled: Arc<AtomicBool>) -> Option<Self> {
             let on = Arc::new(AtomicBool::new(false));
-            match open(on.clone()) {
+            match open(on.clone(), enabled) {
                 Ok(stream) => Some(Self { on, _stream: stream }),
                 Err(reason) => {
                     tracing::warn!(target: "gpui_starter::emulator::sound", %reason, "no audio output; running silent");
@@ -134,7 +158,7 @@ mod native {
             .map(|device| (format!("{:?}", host.id()), device))
     }
 
-    fn open(on: Arc<AtomicBool>) -> Result<Stream, String> {
+    fn open(on: Arc<AtomicBool>, enabled: Arc<AtomicBool>) -> Result<Stream, String> {
         let (host, device) = default_device().ok_or("no output device")?;
         let config = device
             .default_output_config()
@@ -142,9 +166,9 @@ mod native {
         tracing::info!(target: LOG, host, ?config, "audio output opened");
 
         let stream = match config.sample_format() {
-            SampleFormat::F32 => build::<f32>(&device, config.into(), on),
-            SampleFormat::I16 => build::<i16>(&device, config.into(), on),
-            SampleFormat::U16 => build::<u16>(&device, config.into(), on),
+            SampleFormat::F32 => build::<f32>(&device, config.into(), on, enabled),
+            SampleFormat::I16 => build::<i16>(&device, config.into(), on, enabled),
+            SampleFormat::U16 => build::<u16>(&device, config.into(), on, enabled),
             other => return Err(format!("unsupported sample format {other}")),
         }?;
         stream.play().map_err(|e| e.to_string())?;
@@ -155,6 +179,7 @@ mod native {
         device: &Device,
         config: cpal::StreamConfig,
         on: Arc<AtomicBool>,
+        enabled: Arc<AtomicBool>,
     ) -> Result<Stream, String>
     where
         T: SizedSample + FromSample<f32>,
@@ -172,6 +197,7 @@ mod native {
                 None => (config.clone(), false),
             };
             let on = on.clone();
+            let enabled = enabled.clone();
             let mut tone = Tone::new(sample_rate);
             let mut reported = false;
             let result = device.build_output_stream(
@@ -184,7 +210,7 @@ mod native {
                     }
                     // Read the flag per frame so a change lands mid-buffer.
                     for frame in data.chunks_mut(channels) {
-                        let value = T::from_sample(tone.next(on.load(Ordering::Relaxed)));
+                        let value = T::from_sample(tone.next(on.load(Ordering::Relaxed) && enabled.load(Ordering::Relaxed)));
                         frame.fill(value);
                     }
                 },

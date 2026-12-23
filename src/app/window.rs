@@ -157,7 +157,21 @@ pub fn create_new_window(title: &str, cx: &mut App) {
         let root_title = title.clone();
         let opened = cx.update(|cx| {
             gpui_kit::open_window(options, cx, move |window, cx| {
-                window.on_window_should_close(cx, |_, cx| should_close_root_window(cx));
+                window.on_window_should_close(cx, |_, cx| {
+                    if !should_close_root_window(cx) {
+                        return false;
+                    }
+                    // Closing the last window: quit now, while the window still
+                    // exists. Once it is gone nothing wakes the event loop, so
+                    // a quit requested from on_window_closed sat idle for
+                    // 30-60 s before the shutdown hooks ran. The process exits
+                    // with the window, so it is not closed separately.
+                    if cx.windows().len() <= 1 {
+                        crate::app::init::quit_app(cx);
+                        return false;
+                    }
+                    true
+                });
                 let root_view = cx.new(|cx| crate::root::AppRoot::new(root_title, window, cx));
 
                 let focus_handle = root_view.focus_handle(cx);

@@ -59,9 +59,8 @@ first_run_finish: Finish setup
 first_run_locale: Locale
 first_run_native_notifications: Native notifications
 first_run_title: First-run setup
-home_get_started: Get Started
-home_subtitle: A boilerplate for building desktop apps with GPUI
-home_title: Welcome to GPUI Starter
+home_subtitle: Pick a ROM to open it in the emulator
+home_title: CHIP-8 ROMs
 menu_about: About
 menu_appearance: Appearance
 menu_appearance_dark: Dark

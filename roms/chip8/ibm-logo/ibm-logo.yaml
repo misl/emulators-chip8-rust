@@ -1,0 +1,7 @@
+# CHIP-8 ROM details. Loaded at startup together with ibm-logo.ch8 in this folder.
+name: "IBM Logo"
+description: "Test ROM that draws the IBM logo; it exercises clear-screen, index-register and draw instructions."
+url: "https://github.com/loktar00/chip8/blob/master/roms/IBM%20Logo.ch8"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls: []
+notes: "Author unknown. Takes no input."

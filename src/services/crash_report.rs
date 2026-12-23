@@ -631,7 +631,16 @@ pub fn upload_pending_reports(_cx: &mut App) {
 
 /// Flush pending uploads and return a task that finishes when the flush
 /// completes or its budget elapses; the quit path awaits it before exit.
+///
+/// Runs once: `quit_app` flushes first and awaits the result, and the app-quit
+/// hook calls this again for the quit paths that skip `quit_app`. A repeat call
+/// has nothing left to do and returns a finished task.
 pub fn shutdown(cx: &mut App) -> Task<()> {
+    static SHUTDOWN_STARTED: std::sync::atomic::AtomicBool =
+        std::sync::atomic::AtomicBool::new(false);
+    if SHUTDOWN_STARTED.swap(true, Ordering::SeqCst) {
+        return Task::ready(());
+    }
     tracing::debug!(
         target: "gpui_starter::crash_report",
         "crash report service shutdown requested"

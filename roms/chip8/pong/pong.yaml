@@ -1,0 +1,19 @@
+# CHIP-8 ROM details. Loaded at startup together with pong.ch8 in this folder.
+name: "Pong"
+description: "Two-player Pong: each player moves a paddle to return the ball."
+url: "https://github.com/kripod/chip8-roms/tree/master/games"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls:
+  - pad: "1"
+    key: "w"
+    action: "Left paddle up"
+  - pad: "4"
+    key: "s"
+    action: "Left paddle down"
+  - pad: "C"
+    key: "up"
+    action: "Right paddle up"
+  - pad: "D"
+    key: "down"
+    action: "Right paddle down"
+notes: "The exact variant bundled here was not matched to a single published file; see the Pong entries in the linked folder."

@@ -54,6 +54,20 @@ use crate::{
 
 use super::super::actions::{NavigateToPage, ToggleSidebar};
 
+/// Weak handle to the root view, so a page can navigate right inside its own
+/// event handler. The `AppEvent::Navigate` queue goes through a deferred task
+/// that can sit unprocessed until another event wakes the event loop.
+pub struct RootView(WeakEntity<AppRoot>);
+
+impl Global for RootView {}
+
+/// The page being shown, published on every navigation so pages that keep
+/// running in the background (the emulator) can react to being left.
+#[derive(Clone, Copy)]
+pub struct ActivePage(pub Page);
+
+impl Global for ActivePage {}
+
 pub struct AppRoot {
     pub(crate) focus_handle: FocusHandle,
     pub(crate) title_bar: Entity<AppTitleBar>,
@@ -78,6 +92,8 @@ impl AppRoot {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        cx.set_global(RootView(cx.entity().downgrade()));
+        cx.set_global(ActivePage(Page::Home));
         let title_bar = cx.new(|cx| AppTitleBar::new(title, cx));
         #[cfg(feature = "floating-ui")]
         let floating_host = cx.new(|cx| crate::ui::floating::OverlayFloatHost::new(window, cx));
@@ -208,8 +224,10 @@ impl AppRoot {
         .detach();
 
         // Borrow instead of cloning the whole AppConfig.
-        let (active_route, collapsed) =
-            crate::app_state::with_config(cx, |c| (c.active_route.clone(), c.sidebar_collapsed));
+        // The app always starts on the home page (the ROM gallery); the last
+        // page is not restored.
+        let active_route = AppRoute::page(Page::Home);
+        let collapsed = crate::app_state::with_config(cx, |c| c.sidebar_collapsed);
 
         let all_pages = Page::all();
         let bindings = all_pages
@@ -284,6 +302,13 @@ impl AppRoot {
         cx.notify();
     }
 
+    /// Navigate from a page's event handler, immediately.
+    pub fn navigate(route: AppRoute, window: &mut Window, cx: &mut App) {
+        if let Some(root) = cx.try_global::<RootView>().and_then(|r| r.0.upgrade()) {
+            root.update(cx, |root, cx| root.set_route(route, window, cx));
+        }
+    }
+
     pub(crate) fn set_route(
         &mut self,
         route: AppRoute,
@@ -296,6 +321,7 @@ impl AppRoot {
         let route_url = route.to_url();
         tracing::info!(target: "gpui_starter::root", route = ?route, route_url, "navigating");
         self.active_route = route.clone();
+        cx.set_global(ActivePage(route.page_for_render()));
         self.render_error = false;
         self.error_page = None;
         // Wasm: push navigation into location.hash (bookmarkable, Back works);

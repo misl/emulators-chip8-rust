@@ -1,0 +1,8 @@
+# CHIP-8 ROM details. Loaded at startup together with 15-puzzle.ch8 in this folder.
+name: "15 Puzzle"
+description: "Sliding-tile puzzle: put the numbered tiles back in order."
+author: "Roger Ivie"
+url: "https://github.com/kripod/chip8-roms/blob/master/games/15%20Puzzle%20%5BRoger%20Ivie%5D.ch8"
+# Only keys listed here are added; every other key keeps the default keypad layout.
+controls: []
+notes: "Author taken from the file name in the source collection. Which keys the game uses is not documented."

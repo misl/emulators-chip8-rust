@@ -8,6 +8,7 @@ use gpui_kit::component::{
 use gpui_kit::{prelude::*, *};
 
 use crate::accessibility::A11yExt as _;
+use crate::features::pages::rom;
 
 pub struct HomePage;
 
@@ -35,10 +36,10 @@ impl Render for HomePage {
         let subtitle = crate::i18n::localize("home_subtitle");
 
         v_flex()
-            .min_h_full()
+            .w_full()
             .items_center()
-            .justify_center()
             .gap_6()
+            .p_6()
             .child(target(
                 "home-heading",
                 div()
@@ -55,24 +56,6 @@ impl Render for HomePage {
                     .a11y(Role::Paragraph, subtitle.clone())
                     .text_color(cx.theme().muted_foreground)
                     .child(subtitle),
-            )
-            .child(target(
-                "home-cta",
-                Button::new("get-started")
-                    .primary()
-                    .label(crate::i18n::localize("home_get_started"))
-                    .on_click(|_, _, _| {
-                        tracing::info!("Get Started clicked");
-                    }),
-            ))
-            .child(
-                Button::new("home-start-tour")
-                    .outline()
-                    .label(crate::i18n::localize("tutorial_button_start"))
-                    .on_click(cx.listener(|_, _, _, _cx| {
-                        #[cfg(feature = "tutorial")]
-                        crate::features::tutorial::start(_cx);
-                    })),
             )
             .when(first_run_pending, |this| {
                 let first_run_title = crate::i18n::localize("first_run_title");
@@ -176,8 +159,66 @@ impl Render for HomePage {
                         ),
                 )
             })
+            .child(rom_gallery(cx))
     }
 }
+
+/// One card per bundled ROM; clicking it opens the emulator with that ROM
+/// loaded and stopped.
+fn rom_gallery(cx: &App) -> impl IntoElement {
+    let theme = cx.theme();
+    let (border, hover, muted) = (theme.border, theme.secondary_hover, theme.muted_foreground);
+
+    div()
+        .flex()
+        .flex_wrap()
+        .justify_center()
+        .gap_4()
+        .children(rom::library().iter().enumerate().map(|(index, rom)| {
+            let picture = rom.picture.clone();
+            div()
+                .id(("rom-card", index))
+                .a11y(Role::Button, rom.name.clone())
+                .w(px(260.))
+                .flex()
+                .flex_col()
+                .gap_2()
+                .p_3()
+                .rounded_lg()
+                .border_1()
+                .border_color(border)
+                .cursor_pointer()
+                .hover(move |style| style.bg(hover))
+                .on_click(move |_, window, cx| {
+                    crate::features::pages::select_rom(index, cx);
+                    crate::root::AppRoot::navigate(
+                        crate::routes::AppRoute::page(crate::page::Page::Emulator),
+                        window,
+                        cx,
+                    );
+                })
+                .children(picture.map(|picture| {
+                    img(picture)
+                        .w_full()
+                        .h(px(130.))
+                        .rounded_md()
+                        .object_fit(ObjectFit::Contain)
+                }))
+                .child(
+                    div()
+                        .text_base()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(rom.name.clone()),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(muted)
+                        .child(rom.description.clone()),
+                )
+        }))
+}
+
 fn target(_key: &'static str, child: impl IntoElement) -> AnyElement {
     #[cfg(feature = "tutorial")]
     {

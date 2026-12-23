@@ -3,7 +3,7 @@ use chip8::emulator::Chip8;
 #[test]
 fn ibm_logo_draws_pixels() {
     let mut emu = Chip8::new();
-    emu.load(include_bytes!("../roms/IBM_LOGO"));
+    emu.load(include_bytes!("../roms/chip8/ibm-logo/ibm-logo.ch8"));
     for _ in 0..200 {
         emu.tick();
     }
