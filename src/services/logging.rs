@@ -26,7 +26,7 @@ impl Global for LoggingState {}
 pub fn initialize(cx: &mut App) {
     let paths = crate::app_state::paths(cx);
     let log_dir = paths.log_dir.display().to_string();
-    let file_prefix = "gpui-starter.log".to_string();
+    let file_prefix = "mod-runr.log".to_string();
 
     let file_appender = tracing_appender::rolling::daily(&paths.log_dir, &file_prefix);
     let (file_writer, guard) = tracing_appender::non_blocking(file_appender);
@@ -50,7 +50,7 @@ pub fn initialize(cx: &mut App) {
 pub fn initialize(cx: &mut App) {
     let paths = crate::app_state::paths(cx);
     let log_dir = paths.log_dir.display().to_string();
-    let file_prefix = "gpui-starter.log".to_string();
+    let file_prefix = "mod-runr.log".to_string();
 
     let init_result = tracing_subscriber::registry()
         // without_time: the default timer reads std::time::SystemTime, which
@@ -64,8 +64,8 @@ pub fn initialize(cx: &mut App) {
 
 const DEFAULT_DIRECTIVES: [&str; 5] = [
     "gpui::window=off",
-    "gpui-starter=trace",
-    "gpui_starter=trace",
+    "mod-runr=trace",
+    "mod_runr=trace",
     "user_notify=debug",
     "notify_rust=debug",
 ];
@@ -90,7 +90,7 @@ fn initialize_state(
     let runtime = match init_result {
         Ok(()) => {
             tracing::info!(
-                target: "gpui_starter::logging",
+                target: "mod_runr::logging",
                 log_dir = %log_dir,
                 file_prefix = %file_prefix,
                 "logging initialized"
@@ -140,7 +140,7 @@ pub fn snapshot(cx: &App) -> LoggingRuntime {
         .unwrap_or(LoggingRuntime {
             enabled: false,
             log_dir: String::new(),
-            file_prefix: "gpui-starter.log".to_string(),
+            file_prefix: "mod-runr.log".to_string(),
             has_guard: false,
             last_error: Some("logging not initialized".to_string()),
         })
@@ -152,7 +152,7 @@ pub fn shutdown(cx: &mut App) {
         .map(|state| state.runtime.clone())
     {
         tracing::debug!(
-            target: "gpui_starter::logging",
+            target: "mod_runr::logging",
             enabled = runtime.enabled,
             "logging shutdown requested"
         );

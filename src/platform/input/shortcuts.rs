@@ -5,7 +5,7 @@ use std::sync::{Mutex, OnceLock};
 
 gpui_kit::actions!(shortcuts, [ToggleQuickFloat]);
 
-const LOG: &str = "gpui_starter::shortcuts";
+const LOG: &str = "mod_runr::shortcuts";
 
 /// Capability/stub reason on every platform without the OS-global backends.
 pub const UNSUPPORTED_REASON: &str = "OS-global hotkeys need the macOS or Windows backends; this platform has none (Wayland defines no protocol and the X11 backend is not built)";

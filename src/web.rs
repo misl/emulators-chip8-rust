@@ -47,7 +47,7 @@ pub fn bootstrap() {
         crate::tray::setup(cx);
 
         cx.activate(true);
-        crate::app::create_new_window("My App", cx);
+        crate::app::create_new_window(crate::app::APP_NAME, cx);
     };
 
     // Native: `Platform::run` blocks for the whole app lifetime, so the stack
@@ -70,7 +70,7 @@ pub fn bootstrap() {
         {
             // stderr + recent-errors carry why (tracing is torn down).
             let reason = format!("reload failed: {err:#}");
-            eprintln!("[gpui_starter::reload] {reason}");
+            eprintln!("[mod_runr::reload] {reason}");
             crate::lifecycle::track_recent_error(reason);
         }
     }

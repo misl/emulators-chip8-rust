@@ -13,7 +13,7 @@ macro_rules! startup_step {
         let _t = crate::platform::clock::Instant::now();
         $body;
         tracing::info!(
-            target: "gpui_starter::startup",
+            target: "mod_runr::startup",
             elapsed_ms = _t.elapsed().as_millis() as u64,
             "{} done",
             $name
@@ -33,13 +33,13 @@ pub fn init(cx: &mut App) {
         let count = fonts.len();
         if let Err(err) = cx.text_system().add_fonts(fonts) {
             tracing::error!(
-                target: "gpui_starter::startup",
+                target: "mod_runr::startup",
                 error = %err,
                 "failed to register embedded fonts"
             );
         } else {
             tracing::info!(
-                target: "gpui_starter::startup",
+                target: "mod_runr::startup",
                 count,
                 "embedded fonts registered"
             );
@@ -77,20 +77,20 @@ pub fn init(cx: &mut App) {
     let previous_crash = crate::lifecycle::check_previous_crash();
     if let Some(marker) = &previous_crash {
         tracing::warn!(
-            target: "gpui_starter::lifecycle",
+            target: "mod_runr::lifecycle",
             marker = %marker,
             "previous crash detected"
         );
     }
     crate::lifecycle::write_crash_marker();
 
-    // Best-effort per-user gpui-starter:// registration; never block startup.
+    // Best-effort per-user mod-runr:// registration; never block startup.
     #[cfg(all(target_os = "windows", feature = "platform-pack"))]
     startup_step!(cx, "deep_link_registration", {
         if let Err(reason) = crate::platform::deep_link_registration::ensure_deep_link_registered()
         {
             tracing::warn!(
-                target: "gpui_starter::deep_link_registration",
+                target: "mod_runr::deep_link_registration",
                 %reason,
                 "deep-link scheme registration failed; continuing without it"
             );
@@ -169,7 +169,7 @@ pub fn init(cx: &mut App) {
 
     let system_locale = crate::i18n::detect_system_locale();
     tracing::info!(
-        target: "gpui_starter::startup",
+        target: "mod_runr::startup",
         system_locale = %system_locale,
         "detected system locale"
     );
@@ -443,7 +443,7 @@ pub fn init(cx: &mut App) {
                 == crate::app::reload::RelaunchVerdict::SafeMode
             {
                 tracing::warn!(
-                    target: "gpui_starter::reload",
+                    target: "mod_runr::reload",
                     "restart refused: relaunch budget spent, staying running (safe mode)"
                 );
                 crate::lifecycle::track_recent_error(
@@ -458,7 +458,7 @@ pub fn init(cx: &mut App) {
         {
             let _ = cx;
             tracing::warn!(
-                target: "gpui_starter::reload",
+                target: "mod_runr::reload",
                 "restart requested on a platform without a native relaunch backend; ignoring"
             );
         }
@@ -482,7 +482,8 @@ pub fn init(cx: &mut App) {
                                 alert
                                     .title(crate::i18n::localize("about_title"))
                                     .description(markdown(format!(
-                                        "GPUI Starter\n\n{}\n\n{}",
+                                        "{}\n\n{}\n\n{}",
+                                        crate::app::APP_NAME,
                                         crate::i18n::localize_with_args(
                                             "about_version",
                                             &[("version", env!("CARGO_PKG_VERSION"))]
@@ -506,7 +507,7 @@ pub fn init(cx: &mut App) {
     });
     #[cfg(debug_assertions)]
     cx.on_action(|_: &TriggerTestPanic, _| {
-        panic!("gpui-starter test panic action");
+        panic!("mod-runr test panic action");
     });
     cx.on_action(|command: &ExecuteCommand, cx| {
         let availability = crate::commands::availability(command.0, cx);
@@ -517,7 +518,7 @@ pub fn init(cx: &mut App) {
                 .map(|value| value.to_string())
                 .unwrap_or_else(|| "command disabled".to_string());
             tracing::warn!(
-                target: "gpui_starter::commands",
+                target: "mod_runr::commands",
                 command = ?command.0,
                 reason = %reason,
                 "command ignored"
@@ -532,7 +533,7 @@ pub fn init(cx: &mut App) {
     crate::lifecycle::set_stage(crate::lifecycle::LifecycleStage::Running, cx);
 
     tracing::info!(
-        target: "gpui_starter::startup",
+        target: "mod_runr::startup",
         total_elapsed_ms = startup_start.elapsed().as_millis() as u64,
         "startup complete"
     );

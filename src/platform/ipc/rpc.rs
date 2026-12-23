@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 
 use super::command::ForwardedRequest;
 
-const LOG: &str = "gpui_starter::ipc::rpc";
+const LOG: &str = "mod_runr::ipc::rpc";
 
 /// Encode a `Serialize`-able value as one compact JSON line with trailing
 /// `\n`, the wire shape the single-instance forwarder expects.

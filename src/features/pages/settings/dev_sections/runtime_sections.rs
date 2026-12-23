@@ -155,7 +155,7 @@ pub fn render_runtime_boundaries_section(
                                 let failed = crate::i18n::localize("settings_secure_write_failed");
                                 spawn_keyring_demo(_window, _cx, move || {
                                     match secure_storage::set_secret_blocking(
-                                        "gpui-starter",
+                                        "mod-runr",
                                         "demo-token",
                                         "demo-value",
                                     ) {
@@ -170,7 +170,7 @@ pub fn render_runtime_boundaries_section(
                             #[cfg(all(target_family = "wasm", feature = "auth-core"))]
                             {
                                 let message = match secure_storage::set_secret(
-                                    "gpui-starter",
+                                    "mod-runr",
                                     "demo-token",
                                     "demo-value",
                                     _cx,
@@ -199,7 +199,7 @@ pub fn render_runtime_boundaries_section(
                                 let failed = crate::i18n::localize("settings_secure_delete_failed");
                                 spawn_keyring_demo(_window, _cx, move || {
                                     match secure_storage::delete_secret_blocking(
-                                        "gpui-starter",
+                                        "mod-runr",
                                         "demo-token",
                                     ) {
                                         Ok(()) => (Some(None), deleted),
@@ -213,7 +213,7 @@ pub fn render_runtime_boundaries_section(
                             #[cfg(all(target_family = "wasm", feature = "auth-core"))]
                             {
                                 let message = match secure_storage::delete_secret(
-                                    "gpui-starter",
+                                    "mod-runr",
                                     "demo-token",
                                     _cx,
                                 ) {
@@ -241,7 +241,7 @@ pub fn render_runtime_boundaries_section(
                         let missing = crate::i18n::localize("settings_secure_value_missing");
                         let failed = crate::i18n::localize("settings_secure_read_failed");
                         spawn_keyring_demo(_window, _cx, move || {
-                            match secure_storage::get_secret_blocking("gpui-starter", "demo-token")
+                            match secure_storage::get_secret_blocking("mod-runr", "demo-token")
                             {
                                 Ok(Some(_)) => (Some(None), exists),
                                 Ok(None) => (Some(None), missing),
@@ -253,7 +253,7 @@ pub fn render_runtime_boundaries_section(
                     #[cfg(all(target_family = "wasm", feature = "auth-core"))]
                     {
                         let message =
-                            match secure_storage::get_secret("gpui-starter", "demo-token", _cx) {
+                            match secure_storage::get_secret("mod-runr", "demo-token", _cx) {
                                 Ok(Some(_)) => {
                                     crate::i18n::localize("settings_secure_value_exists")
                                 }
@@ -289,7 +289,7 @@ fn spawn_keyring_demo(
                 _window.push_notification(message, _cx);
             }) {
                 tracing::warn!(
-                    target: "gpui_starter::settings",
+                    target: "mod_runr::settings",
                     ?err,
                     "keyring demo feedback dropped"
                 );

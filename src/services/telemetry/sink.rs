@@ -74,7 +74,7 @@ pub(super) fn install_otlp_tracer(
     global::set_tracer_provider(provider.clone());
 
     tracing::info!(
-        target: "gpui_starter::telemetry",
+        target: "mod_runr::telemetry",
         endpoint = %endpoint,
         "OTLP tracer provider installed"
     );
@@ -120,17 +120,17 @@ pub(super) struct LocalSink;
 
 impl super::TelemetrySink for LocalSink {
     fn record_event(&self, name: &str) -> Result<(), TelemetryError> {
-        tracing::debug!(target: "gpui_starter::telemetry", event = %name, "local telemetry event");
+        tracing::debug!(target: "mod_runr::telemetry", event = %name, "local telemetry event");
         Ok(())
     }
 
     fn record_error(&self, error: &str) -> Result<(), TelemetryError> {
-        tracing::warn!(target: "gpui_starter::telemetry", error = %error, "local telemetry error");
+        tracing::warn!(target: "mod_runr::telemetry", error = %error, "local telemetry error");
         Ok(())
     }
 
     fn set_user_properties(&self, key: &str, value: &str) -> Result<(), TelemetryError> {
-        tracing::debug!(target: "gpui_starter::telemetry", key = %key, value = %value, "local telemetry user property");
+        tracing::debug!(target: "mod_runr::telemetry", key = %key, value = %value, "local telemetry user property");
         Ok(())
     }
 
@@ -177,7 +177,7 @@ impl RemoteSink {
     ) -> (bool, Option<opentelemetry_sdk::trace::TracerProvider>) {
         let Some(handle) = runtime else {
             tracing::warn!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 "no tokio runtime handle available; OTLP exporter not installed"
             );
             return (false, None);
@@ -187,7 +187,7 @@ impl RemoteSink {
             Ok(provider) => (true, Some(provider)),
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::telemetry",
+                    target: "mod_runr::telemetry",
                     endpoint = %endpoint,
                     error = %err,
                     "OTLP tracer provider installation failed; events will be logged locally"
@@ -200,7 +200,7 @@ impl RemoteSink {
     #[cfg(not(feature = "otlp"))]
     fn install(endpoint: &str, _runtime: Option<tokio::runtime::Handle>) -> (bool, ()) {
         tracing::debug!(
-            target: "gpui_starter::telemetry",
+            target: "mod_runr::telemetry",
             endpoint = %endpoint,
             "OTLP export not compiled in (rebuild with --features otlp); events stay local"
         );
@@ -212,7 +212,7 @@ impl RemoteSink {
     fn force_flush_provider(&self) -> Result<(), TelemetryError> {
         let Some(provider) = self.provider.as_ref() else {
             tracing::warn!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 "force_flush called but no SDK provider is available; falling back to no-op"
             );
             return Ok(());
@@ -262,40 +262,40 @@ impl super::TelemetrySink for RemoteSink {
     fn record_event(&self, name: &str) -> Result<(), TelemetryError> {
         self.require_installed(|| {
             tracing::warn!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 endpoint = %self.endpoint,
                 event = %name,
                 "remote telemetry event dropped (provider not installed)"
             )
         })?;
-        tracing::debug!(target: "gpui_starter::telemetry", endpoint = %self.endpoint, event = %name, "remote telemetry event queued");
+        tracing::debug!(target: "mod_runr::telemetry", endpoint = %self.endpoint, event = %name, "remote telemetry event queued");
         Ok(())
     }
 
     fn record_error(&self, error: &str) -> Result<(), TelemetryError> {
         self.require_installed(|| {
             tracing::warn!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 endpoint = %self.endpoint,
                 error = %error,
                 "remote telemetry error dropped (provider not installed)"
             )
         })?;
-        tracing::warn!(target: "gpui_starter::telemetry", endpoint = %self.endpoint, error = %error, "remote telemetry error queued");
+        tracing::warn!(target: "mod_runr::telemetry", endpoint = %self.endpoint, error = %error, "remote telemetry error queued");
         Ok(())
     }
 
     fn set_user_properties(&self, key: &str, value: &str) -> Result<(), TelemetryError> {
         self.require_installed(|| {
             tracing::debug!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 endpoint = %self.endpoint,
                 key = %key,
                 value = %value,
                 "remote telemetry user property dropped (provider not installed)"
             )
         })?;
-        tracing::debug!(target: "gpui_starter::telemetry", endpoint = %self.endpoint, key = %key, value = %value, "remote telemetry user property queued");
+        tracing::debug!(target: "mod_runr::telemetry", endpoint = %self.endpoint, key = %key, value = %value, "remote telemetry user property queued");
         Ok(())
     }
 
@@ -304,12 +304,12 @@ impl super::TelemetrySink for RemoteSink {
     fn flush(&self) -> Result<(), TelemetryError> {
         self.require_installed(|| {
             tracing::debug!(
-                target: "gpui_starter::telemetry",
+                target: "mod_runr::telemetry",
                 endpoint = %self.endpoint,
                 "remote telemetry flush skipped (provider not installed)"
             )
         })?;
-        tracing::debug!(target: "gpui_starter::telemetry", endpoint = %self.endpoint, "remote telemetry flush");
+        tracing::debug!(target: "mod_runr::telemetry", endpoint = %self.endpoint, "remote telemetry flush");
         self.force_flush_provider()
     }
 }

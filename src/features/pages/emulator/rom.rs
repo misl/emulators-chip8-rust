@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use gpui_kit::{Image, ImageFormat};
 use serde::Deserialize;
 
-const LOG: &str = "gpui_starter::emulator::rom";
+const LOG: &str = "mod_runr::emulator::rom";
 const SYSTEM: &str = "chip8";
 
 #[derive(rust_embed::RustEmbed)]

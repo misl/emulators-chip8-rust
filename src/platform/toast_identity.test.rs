@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use super::{ensure_shortcut_at, same_path};
 
 fn temp_programs(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("gpui-starter-toast-identity-{tag}"));
+    let dir = std::env::temp_dir().join(format!("mod-runr-toast-identity-{tag}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("temp dir");
     dir
@@ -21,7 +21,7 @@ fn shortcut_is_written_and_reused() {
     let exe = fake_exe(&programs, "app.exe");
 
     ensure_shortcut_at(&programs, "com.example.app", &exe).expect("first write");
-    let lnk = programs.join("gpui-starter.lnk");
+    let lnk = programs.join("mod-runr.lnk");
     assert!(lnk.exists(), "shortcut must exist after ensure");
 
     // Idempotent: a second run with identical inputs must not rewrite the
@@ -102,7 +102,7 @@ fn read_back(programs: &std::path::Path) -> (PathBuf, Option<String>) {
             unsafe { CoCreateInstance(&super::CLSID_SHELL_LINK, None, CLSCTX_ALL) }
                 .expect("shell link instance");
         let persist: IPersistFile = link.cast().expect("IPersistFile");
-        let lnk = programs.join("gpui-starter.lnk");
+        let lnk = programs.join("mod-runr.lnk");
         unsafe {
             persist
                 .Load(&HSTRING::from(lnk.as_os_str()), STGM_READ)

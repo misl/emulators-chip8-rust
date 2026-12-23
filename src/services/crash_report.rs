@@ -155,7 +155,7 @@ pub fn initialize(cx: &mut App) {
     };
 
     tracing::info!(
-        target: "gpui_starter::crash_report",
+        target: "mod_runr::crash_report",
         endpoint = %snapshot.upload_endpoint,
         "crash report service initialized"
     );
@@ -277,7 +277,7 @@ pub fn detect_pending_reports(data_dir: &Path) -> Vec<CrashReport> {
             Ok(report) => reports.push(report),
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     path = %path.display(),
                     error = %err,
                     "skipping malformed crash report file"
@@ -307,7 +307,7 @@ async fn ingest_files(backend: &dyn crate::storage::StorageBackend, data_dir: &P
     for report in detect_pending_reports(data_dir) {
         if let Err(err) = backend.persist_crash_report(&report).await {
             tracing::warn!(
-                target: "gpui_starter::crash_report",
+                target: "mod_runr::crash_report",
                 id = %report.id,
                 error = %err,
                 "failed to persist crash report; file kept for next startup"
@@ -322,7 +322,7 @@ async fn ingest_files(backend: &dyn crate::storage::StorageBackend, data_dir: &P
     }
     if persisted > 0 {
         tracing::info!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             count = persisted,
             "ingested crash report files into storage"
         );
@@ -335,7 +335,7 @@ async fn ingest_files(backend: &dyn crate::storage::StorageBackend, data_dir: &P
 pub fn ingest_pending_reports(cx: &mut App) {
     let Some(storage_runtime) = cx.try_global::<crate::storage::StorageRuntime>() else {
         tracing::warn!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             "storage runtime not available for crash report ingest"
         );
         return;
@@ -361,7 +361,7 @@ pub fn ingest_pending_reports(cx: &mut App) {
             }
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     error = %err,
                     "failed to count pending crash reports after ingest"
                 );
@@ -376,7 +376,7 @@ pub fn ingest_pending_reports(cx: &mut App) {
 #[cfg(any(target_family = "wasm", not(feature = "storage-sqlite")))]
 pub fn ingest_pending_reports(_cx: &mut App) {
     tracing::debug!(
-        target: "gpui_starter::crash_report",
+        target: "mod_runr::crash_report",
         "crash report ingest unavailable on wasm (no crash report producer)"
     );
 }
@@ -434,7 +434,7 @@ async fn run_upload(
         Ok(reports) => reports,
         Err(err) => {
             tracing::warn!(
-                target: "gpui_starter::crash_report",
+                target: "mod_runr::crash_report",
                 error = %err,
                 "failed to load pending crash reports"
             );
@@ -448,7 +448,7 @@ async fn run_upload(
 
     if !reports.is_empty() {
         tracing::info!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             count = reports.len(),
             "uploading pending crash reports"
         );
@@ -459,7 +459,7 @@ async fn run_upload(
             Ok(body) => body,
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     id = %report.id,
                     error = %err,
                     "failed to serialize crash report"
@@ -493,7 +493,7 @@ async fn run_upload(
                     .await;
                 if let Err(err) = mark_result {
                     tracing::warn!(
-                        target: "gpui_starter::crash_report",
+                        target: "mod_runr::crash_report",
                         id = %report.id,
                         error = %err,
                         "failed to mark crash report as uploaded"
@@ -503,7 +503,7 @@ async fn run_upload(
             }
             Ok(Ok(resp)) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     id = %report.id,
                     status = %resp.status(),
                     "crash report upload returned non-success status"
@@ -512,7 +512,7 @@ async fn run_upload(
             }
             Ok(Err(err)) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     id = %report.id,
                     error = %err,
                     "crash report upload failed"
@@ -521,7 +521,7 @@ async fn run_upload(
             }
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     id = %report.id,
                     error = %err,
                     "crash report upload task panicked"
@@ -543,7 +543,7 @@ async fn run_upload(
         }
         Err(err) => {
             tracing::warn!(
-                target: "gpui_starter::crash_report",
+                target: "mod_runr::crash_report",
                 error = %err,
                 "failed to recount pending crash reports"
             );
@@ -566,14 +566,14 @@ pub fn upload_pending_reports(cx: &mut App) {
     let snap = snapshot(cx);
     if snap.upload_endpoint.is_empty() {
         tracing::debug!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             "no upload endpoint configured, skipping pending report upload"
         );
         return;
     }
     if snap.upload_in_progress {
         tracing::debug!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             "crash report upload already in progress, skipping"
         );
         return;
@@ -582,7 +582,7 @@ pub fn upload_pending_reports(cx: &mut App) {
     let Some(runtime) = cx.try_global::<crate::services::tokio_runtime::TokioRuntimeGlobal>()
     else {
         tracing::warn!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             "tokio runtime not available for crash report upload"
         );
         return;
@@ -590,7 +590,7 @@ pub fn upload_pending_reports(cx: &mut App) {
 
     let Some(storage_runtime) = cx.try_global::<crate::storage::StorageRuntime>() else {
         tracing::warn!(
-            target: "gpui_starter::crash_report",
+            target: "mod_runr::crash_report",
             "storage runtime not available for crash report upload"
         );
         return;
@@ -624,7 +624,7 @@ pub fn upload_pending_reports(cx: &mut App) {
 #[cfg(any(target_family = "wasm", not(feature = "storage-sqlite")))]
 pub fn upload_pending_reports(_cx: &mut App) {
     tracing::debug!(
-        target: "gpui_starter::crash_report",
+        target: "mod_runr::crash_report",
         "crash report upload unavailable on wasm (no crash report producer)"
     );
 }
@@ -642,7 +642,7 @@ pub fn shutdown(cx: &mut App) -> Task<()> {
         return Task::ready(());
     }
     tracing::debug!(
-        target: "gpui_starter::crash_report",
+        target: "mod_runr::crash_report",
         "crash report service shutdown requested"
     );
     upload_pending_reports(cx);
@@ -657,7 +657,7 @@ pub fn shutdown(cx: &mut App) -> Task<()> {
             }
             if start.elapsed() >= UPLOAD_SHUTDOWN_BUDGET {
                 tracing::warn!(
-                    target: "gpui_starter::crash_report",
+                    target: "mod_runr::crash_report",
                     "crash report upload exceeded the shutdown budget; quitting without it"
                 );
                 return;

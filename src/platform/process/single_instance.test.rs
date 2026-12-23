@@ -26,15 +26,15 @@ fn forwarded_links_roundtrip_in_order() {
     let dir = tempdir().expect("tempdir");
     let queue = dir.path().join("forward.queue");
 
-    append_forwarded_link(&queue, "gpui-starter://settings");
-    append_forwarded_link(&queue, "gpui-starter://notifications");
+    append_forwarded_link(&queue, "mod-runr://settings");
+    append_forwarded_link(&queue, "mod-runr://notifications");
 
     let links = drain_forwarded_links(&queue);
     assert_eq!(
         links,
         vec![
-            "gpui-starter://settings".to_string(),
-            "gpui-starter://notifications".to_string()
+            "mod-runr://settings".to_string(),
+            "mod-runr://notifications".to_string()
         ]
     );
     assert!(drain_forwarded_links(&queue).is_empty());
@@ -68,7 +68,7 @@ fn forwards_link_over_ipc() {
     if !GenericNamespaced::is_supported() {
         return;
     }
-    let unique_name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let unique_name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let name = resolve_ipc_name(&unique_name).expect("resolve name");
     let listener = ListenerOptions::new()
         .name(name)
@@ -97,7 +97,7 @@ fn busy_link_is_delivered_when_the_primary_listens() {
     if !GenericNamespaced::is_supported() {
         return;
     }
-    let unique_name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let unique_name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let name = resolve_ipc_name(&unique_name).expect("resolve name");
     let listener = ListenerOptions::new()
         .name(name)
@@ -130,7 +130,7 @@ fn busy_link_falls_back_to_the_queue_when_ipc_fails() {
     }
     let dir = tempdir().expect("tempdir");
     let queue = dir.path().join("forwarded-deep-links.queue");
-    let dead = format!("com.gpui-starter.tests.dead.{}", uuid::Uuid::new_v4());
+    let dead = format!("com.mod-runr.tests.dead.{}", uuid::Uuid::new_v4());
     let link = format!("{APP_URL_SCHEME}://settings");
 
     let outcome = forward_deep_link(Some(&dead), Some(&queue), &link);
@@ -151,7 +151,7 @@ fn busy_link_is_dropped_with_no_socket_or_no_queue() {
         "no socket path means the link goes nowhere"
     );
     if GenericNamespaced::is_supported() {
-        let dead = format!("com.gpui-starter.tests.dead.{}", uuid::Uuid::new_v4());
+        let dead = format!("com.mod-runr.tests.dead.{}", uuid::Uuid::new_v4());
         assert_eq!(
             forward_deep_link(Some(&dead), None, &link),
             ForwardOutcome::Dropped,
@@ -165,7 +165,7 @@ fn a_second_launch_raises_the_running_window_over_ipc() {
     if !GenericNamespaced::is_supported() {
         return;
     }
-    let unique_name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let unique_name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let name = resolve_ipc_name(&unique_name).expect("resolve name");
     let listener = ListenerOptions::new()
         .name(name)
@@ -201,7 +201,7 @@ fn a_second_launch_raises_the_running_window_over_ipc() {
 /// Listener plus a connected client on a throwaway name; the reader runs on
 /// a thread because `read_bounded_line` blocks until a frame terminates.
 fn bounded_line_harness(payload: usize) -> Option<String> {
-    let unique_name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let unique_name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let name = resolve_ipc_name(&unique_name).expect("resolve name");
     let listener = ListenerOptions::new()
         .name(name)
@@ -327,14 +327,14 @@ fn retry_failed_short_circuits_without_sleeping() {
 fn initial_deep_link_takes_the_first_scheme_argument() {
     let first = format!("{APP_URL_SCHEME}://settings?x=1");
     let args = vec![
-        "/usr/bin/gpui-starter".to_string(),
+        "/usr/bin/mod-runr".to_string(),
         "--flag".to_string(),
         first.clone(),
         format!("{APP_URL_SCHEME}://form"),
     ];
     assert_eq!(initial_deep_link(&args).as_deref(), Some(first.as_str()));
     assert_eq!(
-        initial_deep_link(&["/usr/bin/gpui-starter".to_string()]),
+        initial_deep_link(&["/usr/bin/mod-runr".to_string()]),
         None,
         "argv[0] must never read as a link"
     );
@@ -343,12 +343,12 @@ fn initial_deep_link_takes_the_first_scheme_argument() {
 #[test]
 fn log_path_strips_the_query_and_keeps_plain_links() {
     assert_eq!(
-        link_path_for_log("gpui-starter://auth/callback?code=x&state=y"),
-        "gpui-starter://auth/callback"
+        link_path_for_log("mod-runr://auth/callback?code=x&state=y"),
+        "mod-runr://auth/callback"
     );
     assert_eq!(
-        link_path_for_log("gpui-starter://settings"),
-        "gpui-starter://settings"
+        link_path_for_log("mod-runr://settings"),
+        "mod-runr://settings"
     );
 }
 
@@ -406,7 +406,7 @@ fn lock_file_is_pinned_to_the_per_user_cache_dir() {
     );
     assert_eq!(
         path.file_name().unwrap().to_str().unwrap(),
-        "com.gpui-starter.app.instance",
+        "com.mod-runr.app.instance",
         "lock naming stays stable so second-instance forwarding keeps working"
     );
     if let Some(dirs) = crate::platform::filesystem::paths::project_dirs() {
@@ -420,7 +420,7 @@ fn lock_file_is_pinned_to_the_per_user_cache_dir() {
 
 #[test]
 fn a_live_lock_holder_forces_the_busy_outcome() {
-    let name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let first = acquire_instance_lock(&name);
     assert!(
         matches!(first, AcquireOutcome::Acquired(_)),
@@ -436,7 +436,7 @@ fn a_live_lock_holder_forces_the_busy_outcome() {
 
 #[test]
 fn a_released_lock_is_reacquired_by_the_next_instance() {
-    let name = format!("com.gpui-starter.tests.{}", uuid::Uuid::new_v4());
+    let name = format!("com.mod-runr.tests.{}", uuid::Uuid::new_v4());
     let first = acquire_instance_lock(&name);
     assert!(matches!(first, AcquireOutcome::Acquired(_)));
     drop(first);

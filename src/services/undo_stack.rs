@@ -66,7 +66,7 @@ pub fn record_theme_mode_change(before: ThemeMode, after: ThemeMode, cx: &mut Ap
         kind: UndoKind::ThemeMode { before, after },
     });
     *state = model.into_state();
-    tracing::debug!(target: "gpui_starter::undo", "recorded theme mode change");
+    tracing::debug!(target: "mod_runr::undo", "recorded theme mode change");
 }
 
 pub fn undo(cx: &mut App) -> bool {

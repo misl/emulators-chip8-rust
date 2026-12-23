@@ -4,7 +4,7 @@
   "name": "chip8",
   "slug": "chip8",
   "crate_name": "chip8",
-  "app_id": "com.create-gpui-starter.chip8",
+  "app_id": "com.create-mod-runr.chip8",
   "preset": "minimal",
   "requested_modules": [
     "about",
@@ -37,55 +37,55 @@
       "sha256": "0bb1debf0c1d4569e1a07b176e9c30778ecd19ee863ddee7aa354d1ce331e3e0",
       "owner": "generated"
     },
-    "assets/app-icon/gpui-starter.icns": {
+    "assets/app-icon/mod-runr.icns": {
       "sha256": "264afc0208a0328882597b95f6ba96383fff165b86a6200b374deb7f8ed430be",
       "owner": "core"
     },
-    "assets/app-icon/gpui-starter.ico": {
+    "assets/app-icon/mod-runr.ico": {
       "sha256": "538440e6fc7d047544b07993ecad911df2116fc74e0b42e1cacdf7a918c18f85",
       "owner": "core"
     },
-    "assets/app-icon/gpui-starter.svg": {
+    "assets/app-icon/mod-runr.svg": {
       "sha256": "00d8f4171c37d1a9396a1113317cfb4e5556eca3fba450d0a9a9e30e1c61f675",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/128x128/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/128x128/apps/mod-runr.png": {
       "sha256": "4728e8de93fffcf59eafe18bf9cbbb3d478d849c3bdd80366a28400547e321f5",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/16x16/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/16x16/apps/mod-runr.png": {
       "sha256": "edd8e0ba1505c5e83557fd1e175a115d5bdbbefa93d1cfd058cd8f2b36b11607",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/22x22/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/22x22/apps/mod-runr.png": {
       "sha256": "02d98c67c677fb8425c0203c8ef615b7ce03ea5223f0a1a4f3ca463cb0236bbe",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/24x24/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/24x24/apps/mod-runr.png": {
       "sha256": "af2e993f0aa98e941408723d3a1a8af4e1d01503c41738dc05dea5578eeca32a",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/256x256/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/256x256/apps/mod-runr.png": {
       "sha256": "48198a37b73358c24c5177a7d212086cf5775cf444ecd02770c7158d3a4449d8",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/32x32/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/32x32/apps/mod-runr.png": {
       "sha256": "217ff705d74b19f84d47489c4beb2b92171337769a32f84f2fd6f6f3c27a3f17",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/48x48/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/48x48/apps/mod-runr.png": {
       "sha256": "34437198b5c676db501e1e453c3eec288fbe97625fc8289483030a348dbaeb4a",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/512x512/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/512x512/apps/mod-runr.png": {
       "sha256": "015bd410e902f1b1ac84747c3bf0db6bde1cefee0354fdea3fb55b3620ed4afa",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/64x64/apps/gpui-starter.png": {
+    "assets/app-icon/hicolor/64x64/apps/mod-runr.png": {
       "sha256": "6673dee1f18537e75979b907abcdc3b497ac12431c3fdebb0d63eb56d8339986",
       "owner": "core"
     },
-    "assets/app-icon/hicolor/scalable/apps/gpui-starter.svg": {
+    "assets/app-icon/hicolor/scalable/apps/mod-runr.svg": {
       "sha256": "00d8f4171c37d1a9396a1113317cfb4e5556eca3fba450d0a9a9e30e1c61f675",
       "owner": "core"
     },

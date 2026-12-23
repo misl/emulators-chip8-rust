@@ -152,7 +152,7 @@ pub fn initialize(cx: &mut App) {
         cx,
     );
     tracing::info!(
-        target: "gpui_starter::accessibility",
+        target: "mod_runr::accessibility",
         status = %stored.status,
         "accessibility initialized"
     );

@@ -9,7 +9,7 @@ use super::*;
 fn app_event_new_assigns_distinct_ids_and_a_current_timestamp() {
     let before = chrono::Utc::now();
     let first = AppEvent::new(AppEventKind::DeepLinkReceived(
-        "gpui-starter://settings".to_string(),
+        "mod-runr://settings".to_string(),
     ));
     let after = chrono::Utc::now();
     let second = AppEvent::new(AppEventKind::DiagnosticsChanged);
@@ -17,7 +17,7 @@ fn app_event_new_assigns_distinct_ids_and_a_current_timestamp() {
     assert_ne!(first.id, second.id);
     assert!(matches!(
         &first.kind,
-        AppEventKind::DeepLinkReceived(link) if link == "gpui-starter://settings"
+        AppEventKind::DeepLinkReceived(link) if link == "mod-runr://settings"
     ));
     assert!(matches!(second.kind, AppEventKind::DiagnosticsChanged));
     assert!(first.emitted_at.0 >= before && first.emitted_at.0 <= after);
@@ -35,7 +35,7 @@ async fn drain_preserves_emit_order(cx: &TestAppContext) {
             cx,
         );
         emit(
-            AppEventKind::DeepLinkReceived("gpui-starter://settings".to_string()),
+            AppEventKind::DeepLinkReceived("mod-runr://settings".to_string()),
             cx,
         );
     });
@@ -74,7 +74,7 @@ async fn emit_then_drain_yields_each_event_once(cx: &TestAppContext) {
 #[gpui_kit::test]
 async fn emit_error_maps_severity_and_message(cx: &TestAppContext) {
     let error =
-        crate::errors::AppError::invalid_deep_link("gpui-starter://nowhere", "unknown route");
+        crate::errors::AppError::invalid_deep_link("mod-runr://nowhere", "unknown route");
     let expected_severity = error.severity();
     let expected_message = error.to_string();
     cx.update(|cx| emit_error(error, cx));

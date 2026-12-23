@@ -1,16 +1,20 @@
 mod beeper;
 pub mod rom;
 
+use std::collections::HashSet;
 use std::time::Duration;
 
 use gpui_kit::component::{
+    input::{Input, InputEvent, InputState},
+    scroll::Scrollbar,
     ActiveTheme as _, Disableable as _, Icon, IconName, Sizable as _,
     button::{Button, ButtonVariants as _},
     h_flex, v_flex,
 };
 use gpui_kit::{prelude::*, *};
 
-use crate::emulator::Chip8;
+use crate::emulator::disassembler;
+use crate::emulator::{Chip8, PROG_ADDR};
 use crate::platform::clock::Instant;
 
 const TICKS_PER_FRAME: usize = 10;
@@ -37,6 +41,38 @@ fn publish_beeper(on: bool, cx: &mut App) {
     if cx.try_global::<BeeperStatus>().map(|b| b.0) != Some(on) {
         cx.set_global(BeeperStatus(on));
     }
+}
+
+/// The registers the debug view shows, copied so a step can be compared with
+/// what came before it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Regs {
+    v: [u8; 16],
+    i: u16,
+    pc: u16,
+    sp: u16,
+    dt: u8,
+    st: u8,
+}
+
+impl Regs {
+    fn of(emulator: &Chip8) -> Self {
+        Self {
+            v: emulator.v,
+            i: emulator.i,
+            pc: emulator.pc,
+            sp: emulator.sp,
+            dt: emulator.dt,
+            st: emulator.st,
+        }
+    }
+}
+
+/// The instruction that ran last, and the registers from just before it.
+#[derive(Clone, Copy)]
+struct LastStep {
+    pc: u16,
+    before: Regs,
 }
 
 /// Transport state, like the keys of a cassette player.
@@ -88,6 +124,11 @@ fn sound_off_icon() -> Icon {
     lucide(&format!(r#"{SPEAKER}<line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>"#))
 }
 
+/// Lucide "step-forward".
+fn step_icon() -> Icon {
+    lucide(r#"<line x1="19" x2="19" y1="5" y2="19"/><polygon points="5 4 15 12 5 20 5 4"/>"#)
+}
+
 /// Lucide "bug".
 fn debug_icon() -> Icon {
     lucide(r#"<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="M8 2l1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>"#)
@@ -100,6 +141,22 @@ pub struct EmulatorPage {
     sound: beeper::SoundSwitch,
     /// Debug view toggle; what it switches on comes later.
     debug: bool,
+    listing: Vec<disassembler::Line>,
+    last: Option<LastStep>,
+    /// Single steps since the timers last ticked.
+    steps: usize,
+    /// Addresses the emulator stops at, just before executing them.
+    breakpoints: HashSet<u16>,
+    /// Set when running resumes, so the instruction sitting on a breakpoint
+    /// executes once instead of stopping again at once.
+    just_resumed: bool,
+    list_scroll: UniformListScrollHandle,
+    /// Search box above the disassembly: finds instructions by mnemonic.
+    search: Entity<InputState>,
+    /// Listing rows whose instruction contains the search text, in order.
+    matches: Vec<usize>,
+    /// Which of `matches` is the current one.
+    match_pos: Option<usize>,
     focus_handle: FocusHandle,
     _frame_task: Task<()>,
 }
@@ -133,10 +190,34 @@ impl EmulatorPage {
             }
         });
         let (beeper, sound) = beeper::create();
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Find instruction (e.g. DRW)"));
+        cx.subscribe(&search, |this, _, event: &InputEvent, cx| match event {
+            InputEvent::Change => {
+                this.recompute_matches(cx);
+                this.match_pos = None;
+                this.goto_match(true);
+                cx.notify();
+            }
+            InputEvent::PressEnter { shift, .. } => {
+                this.goto_match(!*shift);
+                cx.notify();
+            }
+            _ => {}
+        })
+        .detach();
         let mut page = Self {
             emulator: Chip8::with_beeper(beeper),
             sound,
             debug: false,
+            listing: Vec::new(),
+            last: None,
+            steps: 0,
+            breakpoints: HashSet::new(),
+            just_resumed: false,
+            list_scroll: UniformListScrollHandle::new(),
+            search,
+            matches: Vec::new(),
+            match_pos: None,
             rom: 0,
             transport: Transport::Stopped,
             focus_handle,
@@ -157,10 +238,18 @@ impl EmulatorPage {
     }
 
     fn load_rom(&mut self, index: usize, cx: &mut App) {
+        if index != self.rom {
+            self.breakpoints.clear();
+        }
         self.rom = index;
         cx.set_global(SelectedRom(rom::library()[index].name.clone().into()));
         self.emulator.reset();
         self.emulator.load(&rom::library()[index].bytes);
+        self.listing = disassembler::listing(&rom::library()[index].bytes, PROG_ADDR);
+        self.last = None;
+        self.steps = 0;
+        self.recompute_matches(cx);
+        self.match_pos = None;
         publish_beeper(self.emulator.beeper.is_on(), cx);
     }
 
@@ -175,6 +264,7 @@ impl EmulatorPage {
 
     /// Starts, or resumes after a pause.
     fn play(&mut self, cx: &mut App) {
+        self.just_resumed = true;
         self.transport = Transport::Playing;
         self.sync_beeper(cx);
     }
@@ -183,7 +273,10 @@ impl EmulatorPage {
     fn toggle_pause(&mut self, cx: &mut App) {
         self.transport = match self.transport {
             Transport::Playing => Transport::Paused,
-            Transport::Paused => Transport::Playing,
+            Transport::Paused => {
+                self.just_resumed = true;
+                Transport::Playing
+            }
             Transport::Stopped => return,
         };
         self.sync_beeper(cx);
@@ -219,17 +312,119 @@ impl EmulatorPage {
             return;
         }
         for _ in 0..frames {
-            self.step_frame();
+            if self.step_frame() {
+                // Stopped at a breakpoint: pause there and show it.
+                self.transport = Transport::Paused;
+                self.sync_beeper(cx);
+                self.reveal_pc();
+                break;
+            }
         }
         publish_beeper(self.emulator.beeper.is_on(), cx);
         cx.notify();
     }
 
-    fn step_frame(&mut self) {
-        for _ in 0..TICKS_PER_FRAME {
+    /// Runs one instruction; with the debug view on, remembers which one and
+    /// the registers before it.
+    fn tick_tracked(&mut self) {
+        if self.debug {
+            let pc = self.emulator.pc;
+            let before = Regs::of(&self.emulator);
+            self.emulator.tick();
+            self.last = Some(LastStep { pc, before });
+        } else {
             self.emulator.tick();
         }
+    }
+
+    /// Executes exactly one instruction. Starts a stopped ROM and leaves it
+    /// paused. The timers tick once per frame's worth of steps, as when running.
+    fn step(&mut self, cx: &mut App) {
+        if self.transport == Transport::Playing {
+            return;
+        }
+        self.transport = Transport::Paused;
+        self.tick_tracked();
+        self.steps += 1;
+        if self.steps >= TICKS_PER_FRAME {
+            self.steps = 0;
+            self.emulator.tick_timers();
+        }
+        self.sync_beeper(cx);
+        self.reveal_pc();
+    }
+
+    /// Rebuilds the list of rows whose instruction contains the search text
+    /// (ignoring case).
+    fn recompute_matches(&mut self, cx: &App) {
+        let query = self.search.read(cx).value().trim().to_lowercase();
+        self.matches = if query.is_empty() {
+            Vec::new()
+        } else {
+            self.listing
+                .iter()
+                .enumerate()
+                .filter(|(_, line)| line.text.to_lowercase().contains(&query))
+                .map(|(row, _)| row)
+                .collect()
+        };
+    }
+
+    /// Moves to the next (or previous) match, wrapping around, and scrolls
+    /// to it. With no current match it starts from the instruction at the
+    /// program counter.
+    fn goto_match(&mut self, forward: bool) {
+        let count = self.matches.len();
+        if count == 0 {
+            self.match_pos = None;
+            return;
+        }
+        let pos = match self.match_pos {
+            Some(pos) if forward => (pos + 1) % count,
+            Some(pos) => (pos + count - 1) % count,
+            None => {
+                let pc = self.last.map_or(self.emulator.pc, |last| last.pc);
+                let here = usize::from(pc.saturating_sub(PROG_ADDR) / 2);
+                if forward {
+                    self.matches.iter().position(|row| *row >= here).unwrap_or(0)
+                } else {
+                    self.matches.iter().rposition(|row| *row < here).unwrap_or(count - 1)
+                }
+            }
+        };
+        self.match_pos = Some(pos);
+        self.list_scroll
+            .scroll_to_item(self.matches[pos], ScrollStrategy::Center);
+    }
+
+    fn toggle_breakpoint(&mut self, addr: u16) {
+        if !self.breakpoints.remove(&addr) {
+            self.breakpoints.insert(addr);
+        }
+    }
+
+    /// Scrolls the listing to the last executed instruction (or the next one
+    /// before anything has run).
+    fn reveal_pc(&self) {
+        let pc = self.last.map_or(self.emulator.pc, |last| last.pc);
+        let row = usize::from(pc.saturating_sub(PROG_ADDR) / 2);
+        if row < self.listing.len() {
+            self.list_scroll.scroll_to_item(row, ScrollStrategy::Center);
+        }
+    }
+
+    /// Runs one frame's worth of instructions. Returns true if it stopped early
+    /// because the next instruction has a breakpoint.
+    fn step_frame(&mut self) -> bool {
+        for _ in 0..TICKS_PER_FRAME {
+            if !self.just_resumed && self.breakpoints.contains(&self.emulator.pc) {
+                return true;
+            }
+            self.just_resumed = false;
+            self.tick_tracked();
+        }
         self.emulator.tick_timers();
+        false
     }
 }
 
@@ -277,6 +472,7 @@ fn key_label(key: &str) -> String {
         "left" => "←".into(),
         "right" => "→".into(),
         "space" => "Space".into(),
+        "enter" => "Enter".into(),
         other => other.to_uppercase(),
     }
 }
@@ -303,6 +499,181 @@ fn key_to_pad(key: &str) -> Option<usize> {
         "v" => 0xF,
         _ => return None,
     })
+}
+
+impl EmulatorPage {
+    /// Registers on top (the ones the last instruction changed are marked),
+    /// the disassembled ROM below with the last executed line marked.
+    fn debug_view(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = cx.theme();
+        let (muted, border) = (theme.muted_foreground, theme.border);
+        let changed_bg = theme.warning.opacity(0.35);
+        let executed_bg = theme.list_active;
+        let (dot, dot_hover) = (theme.danger, theme.danger.opacity(0.3));
+        let (match_bg, current_match_bg) = (theme.accent, theme.primary.opacity(0.35));
+        let mono = theme.mono_font_family.clone();
+
+        let now = Regs::of(&self.emulator);
+        let before = self.last.map(|last| last.before);
+        // PC moves on every instruction, so only a jump, call, return or skip
+        // counts as a change to it.
+        let mut cells: Vec<(String, String, bool)> = (0..16)
+            .map(|n| {
+                let changed = before.is_some_and(|b| b.v[n] != now.v[n]);
+                (format!("V{n:X}"), format!("{:02X}", now.v[n]), changed)
+            })
+            .collect();
+        cells.push(("I".into(), format!("{:03X}", now.i), before.is_some_and(|b| b.i != now.i)));
+        cells.push((
+            "PC".into(),
+            format!("{:03X}", now.pc),
+            before.is_some_and(|b| now.pc != b.pc.wrapping_add(2)),
+        ));
+        cells.push(("SP".into(), format!("{:X}", now.sp), before.is_some_and(|b| b.sp != now.sp)));
+        cells.push(("DT".into(), format!("{:02X}", now.dt), before.is_some_and(|b| b.dt != now.dt)));
+        cells.push(("ST".into(), format!("{:02X}", now.st), before.is_some_and(|b| b.st != now.st)));
+
+        let registers = cells.into_iter().fold(
+            h_flex().flex_wrap().gap_1().font_family(mono.clone()).text_sm(),
+            |grid, (name, value, changed)| {
+                grid.child(
+                    h_flex()
+                        .w(px(84.))
+                        .gap_1p5()
+                        .px_1p5()
+                        .py_0p5()
+                        .rounded_md()
+                        .when(changed, |cell| cell.bg(changed_bg))
+                        .child(div().w(px(22.)).text_color(muted).child(name))
+                        .child(div().font_weight(FontWeight::SEMIBOLD).child(value)),
+                )
+            },
+        );
+
+        let list = uniform_list(
+            "emulator-disassembly",
+            self.listing.len(),
+            cx.processor(move |this, range: std::ops::Range<usize>, _, cx| {
+                let next = this.emulator.pc;
+                let executed = this.last.map(|last| last.pc);
+                range
+                    .filter_map(|ix| this.listing.get(ix).map(|line| (ix, line)))
+                    .map(|(ix, line)| {
+                        let addr = line.addr;
+                        let current = this.match_pos.map(|pos| this.matches[pos]) == Some(ix);
+                        let is_match = this.matches.binary_search(&ix).is_ok();
+                        let has_breakpoint = this.breakpoints.contains(&addr);
+                        h_flex()
+                            .h(px(22.))
+                            .px_2()
+                            .gap_2()
+                            .items_center()
+                            .when(is_match, |row| row.bg(match_bg))
+                            .when(current, |row| row.bg(current_match_bg))
+                            .when(executed == Some(line.addr), |row| row.bg(executed_bg))
+                            // Click the gutter to set or clear a breakpoint.
+                            .child(
+                                div()
+                                    .id(("breakpoint", usize::from(addr)))
+                                    .size(px(16.))
+                                    .flex_shrink_0()
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .cursor_pointer()
+                                    .hover(move |gutter| gutter.bg(dot_hover))
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.toggle_breakpoint(addr);
+                                        cx.notify();
+                                    }))
+                                    .when(has_breakpoint, |gutter| {
+                                        gutter.child(div().size(px(10.)).rounded_full().bg(dot))
+                                    }),
+                            )
+                            .child(div().w(px(12.)).text_color(muted).child(if line.addr == next { "▶" } else { "" }))
+                            .child(div().text_color(muted).child(format!("{:03X}", line.addr)))
+                            .child(div().text_color(muted).child(format!("{:04X}", line.opcode)))
+                            .child(div().child(line.text.clone()))
+                    })
+                    .collect::<Vec<_>>()
+            }),
+        )
+        .track_scroll(&self.list_scroll)
+        .flex_1()
+        .min_h_0()
+        .font_family(mono)
+        .text_sm();
+
+        v_flex()
+            .flex_1()
+            .min_h_0()
+            .gap_3()
+            .child(registers)
+            .child(div().text_xs().text_color(muted).child(
+                "Marked: registers the last instruction changed, and the last executed line. ▶ is the next instruction. Click a line's left edge to set or clear a breakpoint; Start runs to the next one.",
+            ))
+            .child({
+                let found = if self.matches.is_empty() {
+                    if self.search.read(cx).value().trim().is_empty() { String::new() } else { "No matches".into() }
+                } else {
+                    format!("{}/{}", self.match_pos.map_or(0, |pos| pos + 1), self.matches.len())
+                };
+                h_flex()
+                    .gap_1()
+                    .items_center()
+                    .child(div().flex_1().child(Input::new(&self.search)))
+                    .child(div().min_w(px(64.)).text_sm().text_color(muted).child(found))
+                    .child(
+                        Button::new("emulator-find-prev")
+                            .small()
+                            .outline()
+                            .label("Prev")
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.goto_match(false);
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        Button::new("emulator-find-next")
+                            .small()
+                            .outline()
+                            .label("Next")
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.goto_match(true);
+                                cx.notify();
+                            })),
+                    )
+            })
+            .when(!self.breakpoints.is_empty(), |view| {
+                view.child(
+                    h_flex()
+                        .gap_2()
+                        .items_center()
+                        .child(div().text_sm().child(format!("{} breakpoint(s)", self.breakpoints.len())))
+                        .child(
+                            Button::new("emulator-clear-breakpoints")
+                                .small()
+                                .outline()
+                                .label("Clear all")
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.breakpoints.clear();
+                                    cx.notify();
+                                })),
+                        ),
+                )
+            })
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_h_0()
+                    .relative()
+                    .border_1()
+                    .border_color(border)
+                    .rounded_md()
+                    .child(list)
+                    .child(Scrollbar::vertical(&self.list_scroll)),
+            )
+    }
 }
 
 impl Render for EmulatorPage {
@@ -452,7 +823,7 @@ impl Render for EmulatorPage {
                     .child(transport_button(
                         "emulator-play",
                         IconName::Play.into(),
-                        "Start",
+                        if debug { "Start (runs to the next breakpoint)" } else { "Start" },
                         transport == Transport::Playing,
                         transport == Transport::Playing,
                         cx.listener(|this, _, window, cx| {
@@ -484,12 +855,26 @@ impl Render for EmulatorPage {
                             this.focus_handle.focus(window, cx);
                             cx.notify();
                         }),
-                    )),
+                    ))
+                    .when(debug, |row| {
+                        row.child(transport_button(
+                            "emulator-step",
+                            step_icon(),
+                            "Step one instruction",
+                            false,
+                            transport == Transport::Playing,
+                            cx.listener(|this, _, window, cx| {
+                                this.step(cx);
+                                this.focus_handle.focus(window, cx);
+                                cx.notify();
+                            }),
+                        ))
+                    }),
             )
             )
             .child(
                 v_flex()
-                    .w(px(280.))
+                    .w(px(if debug { 380. } else { 280. }))
                     .flex_shrink_0()
                     .h_full()
                     .gap_3()
@@ -518,12 +903,23 @@ impl Render for EmulatorPage {
                                 debug,
                                 cx.listener(|this, _, window, cx| {
                                     this.debug = !this.debug;
+                                    if this.debug {
+                                        // Stepping needs a program that is not running away.
+                                        if this.transport == Transport::Playing {
+                                            this.toggle_pause(cx);
+                                        }
+                                        this.reveal_pc();
+                                    }
                                     this.focus_handle.focus(window, cx);
                                     cx.notify();
                                 }),
                             )),
                     )
-                    .children(pane),
+                    .child(if debug {
+                        self.debug_view(cx).into_any_element()
+                    } else {
+                        pane.map_or_else(|| div().into_any_element(), |pane| pane.into_any_element())
+                    }),
             )
     }
 }

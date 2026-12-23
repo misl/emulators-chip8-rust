@@ -23,8 +23,8 @@ use windows::Win32::UI::Shell::{
 };
 use windows::core::{GUID, HSTRING, Interface, PCWSTR, PWSTR};
 
-const LOG: &str = "gpui_starter::toast_identity";
-const SHORTCUT_NAME: &str = "gpui-starter.lnk";
+const LOG: &str = "mod_runr::toast_identity";
+const SHORTCUT_NAME: &str = "mod-runr.lnk";
 
 // `System.AppUserModel_ID`; the windows crate ships it only behind the
 // oversized Win32_Storage_EnhancedStorage feature.
@@ -128,7 +128,7 @@ fn write_shortcut(shortcut: &Path, app_id: &str, exe: &Path) -> Result<(), windo
     let exe_path = HSTRING::from(exe.as_os_str());
     unsafe {
         link.SetPath(&exe_path)?;
-        link.SetDescription(&HSTRING::from("GPUI Starter"))?;
+        link.SetDescription(&HSTRING::from("RomRunR"))?;
         if let Some(dir) = exe.parent() {
             link.SetWorkingDirectory(&HSTRING::from(dir.as_os_str()))?;
         }

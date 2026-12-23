@@ -18,7 +18,7 @@ use crate::features::palette::{ItemFilter, PaletteEntry};
 use crate::page::Page;
 use crate::root::NavigateToPage;
 
-const LOG: &str = "gpui_starter::launcher";
+const LOG: &str = "mod_runr::launcher";
 
 /// Prevents double-opening the launcher.
 pub struct LauncherOpen(pub bool);
@@ -530,7 +530,7 @@ pub fn open_launcher(cx: &mut App) {
             is_resizable: false,
             // Same id as the main window (Wayland app_id / X11 WM_CLASS) so
             // both windows group under the .desktop StartupWMClass entry.
-            app_id: Some("gpui-starter".to_string()),
+            app_id: Some("mod-runr".to_string()),
             window_background: WindowBackgroundAppearance::Blurred,
             window_min_size: Some(Size {
                 width: window_w,

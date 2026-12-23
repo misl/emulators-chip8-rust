@@ -255,7 +255,7 @@ pub fn initialize(cx: &mut App) {
         Err(_) => AppPaths::fallback(),
         #[cfg(not(target_family = "wasm"))]
         Err(err) => {
-            tracing::error!(target: "gpui_starter::app_state", error = %err, "failed to initialize app paths");
+            tracing::error!(target: "mod_runr::app_state", error = %err, "failed to initialize app paths");
             return;
         }
     };
@@ -267,7 +267,7 @@ pub fn initialize(cx: &mut App) {
     #[cfg(not(target_family = "wasm"))]
     let (config, last_load_error) = load_config(&paths.state_file);
     tracing::info!(
-        target: "gpui_starter::app_state",
+        target: "mod_runr::app_state",
         state_file = %paths.state_file.display(),
         config_dir = %paths.config_dir.display(),
         data_dir = %paths.data_dir.display(),
@@ -337,7 +337,7 @@ pub fn paths(cx: &App) -> AppPaths {
     cx.try_global::<AppState>()
         .map(|s| s.paths.clone())
         .unwrap_or_else(|| {
-            tracing::error!(target: "gpui_starter::app_state", "AppState not initialized, using fallback paths");
+            tracing::error!(target: "mod_runr::app_state", "AppState not initialized, using fallback paths");
             // wasm: no OS directories exist — never panic on the missing
             // ProjectDirs, degrade to the in-memory fallback instead.
             #[cfg(target_family = "wasm")]
@@ -350,7 +350,7 @@ pub fn paths(cx: &App) -> AppPaths {
             {
                 AppPaths::new().unwrap_or_else(|err| {
                     tracing::error!(
-                        target: "gpui_starter::app_state",
+                        target: "mod_runr::app_state",
                         error = %err,
                         "app paths unavailable; degrading to empty paths"
                     );
@@ -371,7 +371,7 @@ pub fn paths(cx: &App) -> AppPaths {
 /// runs synchronously. Use [`force_save`] for immediate persistence.
 pub fn update_config(cx: &mut App, update: impl FnOnce(&mut AppConfig)) {
     if cx.try_global::<AppState>().is_none() {
-        tracing::warn!(target: "gpui_starter::app_state", "attempted to update app state before initialization");
+        tracing::warn!(target: "mod_runr::app_state", "attempted to update app state before initialization");
         return;
     }
 
@@ -475,7 +475,7 @@ fn prepare_flush(state: &mut AppState) -> Option<(PathBuf, Vec<u8>)> {
         Err(err) => {
             let error = err.to_string();
             tracing::error!(
-                target: "gpui_starter::app_state",
+                target: "mod_runr::app_state",
                 error = %error,
                 "failed to serialize app state"
             );
@@ -507,7 +507,7 @@ fn commit_flush(
                 state.dirty = false;
                 state.last_flushed_bytes = written_bytes;
                 tracing::debug!(
-                    target: "gpui_starter::app_state",
+                    target: "mod_runr::app_state",
                     state_file = %state.paths.state_file.display(),
                     "persisted app state"
                 );
@@ -517,7 +517,7 @@ fn commit_flush(
                 // concurrent clean commit keep `dirty = false`.
                 state.dirty = true;
                 tracing::debug!(
-                    target: "gpui_starter::app_state",
+                    target: "mod_runr::app_state",
                     "config changed during flush; will re-flush on next debounce"
                 );
                 true
@@ -527,7 +527,7 @@ fn commit_flush(
             // A newer flush superseded this write and owns the file; these
             // bytes never landed, so only a still-dirty state re-arms.
             tracing::debug!(
-                target: "gpui_starter::app_state",
+                target: "mod_runr::app_state",
                 "background flush superseded before commit; rename abandoned"
             );
             state.dirty
@@ -535,7 +535,7 @@ fn commit_flush(
         Err(err) => {
             let error = err.to_string();
             tracing::error!(
-                target: "gpui_starter::app_state",
+                target: "mod_runr::app_state",
                 error = %error,
                 "failed to persist app state"
             );
@@ -557,7 +557,7 @@ fn load_config(path: &Path) -> (AppConfig, Option<String>) {
             let default_bytes = serialize_config(&AppConfig::default()).unwrap_or_default();
             if let Err(write_err) = save_config(path, &default_bytes, None) {
                 tracing::warn!(
-                    target: "gpui_starter::app_state",
+                    target: "mod_runr::app_state",
                     error = %write_err,
                     "failed to write the default state file on first run"
                 );
@@ -733,7 +733,7 @@ fn quarantine_bad_config(path: &Path) {
     let quarantine_path = path.with_extension("json.bad");
     if let Err(err) = std::fs::rename(path, &quarantine_path) {
         tracing::warn!(
-            target: "gpui_starter::app_state",
+            target: "mod_runr::app_state",
             source = %path.display(),
             target_path = %quarantine_path.display(),
             error = %err,

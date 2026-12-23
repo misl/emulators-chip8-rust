@@ -8,12 +8,12 @@ pub fn complete(cx: &mut App) {
     crate::app_state::update_config(cx, |config| {
         config.first_run_completed = true;
     });
-    tracing::info!(target: "gpui_starter::first_run", "first-run marked complete");
+    tracing::info!(target: "mod_runr::first_run", "first-run marked complete");
 }
 
 pub fn reset(cx: &mut App) {
     crate::app_state::update_config(cx, |config| {
         config.first_run_completed = false;
     });
-    tracing::info!(target: "gpui_starter::first_run", "first-run reset");
+    tracing::info!(target: "mod_runr::first_run", "first-run reset");
 }

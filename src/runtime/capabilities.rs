@@ -137,7 +137,7 @@ pub fn set(capability: Capability, status: CapabilityStatus, cx: &mut App) {
         return;
     }
     tracing::debug!(
-        target: "gpui_starter::capabilities",
+        target: "mod_runr::capabilities",
         capability = %capability,
         supported = status.supported,
         enabled = status.enabled,

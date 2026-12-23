@@ -139,7 +139,7 @@ pub fn create_new_window(title: &str, cx: &mut App) {
             kind: WindowKind::Normal,
             // The app id becomes Wayland app_id / X11 WM_CLASS, matching the
             // shipped .desktop's StartupWMClass so grouping + icons work.
-            app_id: Some("gpui-starter".to_string()),
+            app_id: Some("mod-runr".to_string()),
             // Linux-only fields stay inline-qualified: hoisting the names into
             // the import list turns them unused on every other target.
             #[cfg(target_os = "linux")]

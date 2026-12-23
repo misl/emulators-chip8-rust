@@ -1,4 +1,5 @@
 pub mod beeper;
+pub mod disassembler;
 pub mod display;
 pub mod instructions;
 
@@ -24,7 +25,8 @@ const STACK_SIZE: usize = 16;
 const NUM_KEYS: usize = 16;
 
 const FONTSET_SIZE: usize = 80;
-const PROG_ADDR: u16 = 0x200;
+/// Where programs are loaded.
+pub const PROG_ADDR: u16 = 0x200;
 
 const FONTSET: [u8; FONTSET_SIZE] = [
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -151,6 +153,12 @@ impl Chip8 {
         // TODO: Check pop on empty stack
         self.sp -= 1;
         self.stack[self.sp as usize]
+    }
+
+    /// The opcode the next `tick` will execute, without executing it.
+    pub fn peek_opcode(&self) -> u16 {
+        let at = |offset: usize| self.ram.get(self.pc as usize + offset).copied().unwrap_or(0);
+        (u16::from(at(0)) << 8) | u16::from(at(1))
     }
 
     pub fn tick(&mut self) {

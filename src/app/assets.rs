@@ -17,7 +17,7 @@ struct ProjectAssets;
 #[cfg(target_family = "wasm")]
 #[derive(rust_embed::RustEmbed)]
 #[folder = "assets"]
-#[include = "app-icon/hicolor/64x64/apps/gpui-starter.png"]
+#[include = "app-icon/hicolor/64x64/apps/mod-runr.png"]
 #[include = "fonts/*.ttf"]
 #[include = "fonts/*.otf"]
 #[include = "icons/*.svg"]
@@ -51,7 +51,7 @@ struct AppIconPngs;
 /// absent from the embedded set or the bytes fail to decode.
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 pub fn app_icon_png(size: u16) -> Option<image::RgbaImage> {
-    let png = AppIconPngs::get(&format!("{size}x{size}/apps/gpui-starter.png"))?;
+    let png = AppIconPngs::get(&format!("{size}x{size}/apps/mod-runr.png"))?;
     image::load_from_memory(&png.data)
         .ok()
         .map(|img| img.into_rgba8())

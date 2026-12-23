@@ -43,8 +43,8 @@ mod native {
         rpc::{decode_line, decode_request, encode_line},
     };
 
-    const INSTANCE_NAME: &str = "com.gpui-starter.app.instance";
-    const LOG: &str = "gpui_starter::single_instance";
+    const INSTANCE_NAME: &str = "com.mod-runr.app.instance";
+    const LOG: &str = "mod_runr::single_instance";
     // Deep links and typed commands are tiny; anything longer is hostile or
     // corrupt, so the reader stops at this cap instead of growing unbounded.
     pub(crate) const MAX_LINE_BYTES: usize = 16 * 1024;
@@ -56,7 +56,7 @@ mod native {
     const IPC_READ_TIMEOUT: Duration = Duration::from_secs(3);
     /// Tests (tests/e2e_lifecycle.rs) redirect every single-instance artifact
     /// at a throwaway dir through this env var; unset in production.
-    pub(crate) const RUNTIME_DIR_ENV: &str = "GPUI_STARTER_SINGLE_INSTANCE_DIR";
+    pub(crate) const RUNTIME_DIR_ENV: &str = "MOD_RUNR_SINGLE_INSTANCE_DIR";
     static NEXT_REQUEST_ID: AtomicU64 = AtomicU64::new(1);
 
     pub struct SingleInstanceRuntime {
@@ -736,7 +736,7 @@ mod native {
 
     fn ipc_name() -> Option<String> {
         if GenericNamespaced::is_supported() && overridden_runtime_dir().is_none() {
-            return Some("com.gpui-starter.app.forwarder".to_string());
+            return Some("com.mod-runr.app.forwarder".to_string());
         }
         // Prefer the user-owned cache dir; the no-XDG fallback is an
         // app-owned 0700 runtime dir, never a predictable $TMPDIR socket.
@@ -750,9 +750,9 @@ mod native {
     /// pre-create it or write into it. `None` disables forwarding.
     fn fallback_runtime_dir() -> Option<PathBuf> {
         #[cfg(target_family = "unix")]
-        let stem = format!("gpui-starter-{}", unsafe { libc::geteuid() });
+        let stem = format!("mod-runr-{}", unsafe { libc::geteuid() });
         #[cfg(not(target_family = "unix"))]
-        let stem = "gpui-starter-runtime".to_string();
+        let stem = "mod-runr-runtime".to_string();
         let dir = std::env::temp_dir().join(stem);
 
         #[cfg(target_family = "unix")]

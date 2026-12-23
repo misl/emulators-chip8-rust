@@ -11,7 +11,7 @@ use wasm_bindgen::{JsCast as _, prelude::Closure};
 use crate::notifications::inbox::NotificationInboxState;
 use crate::routes::AppRoute;
 
-const LOG: &str = "gpui_starter::web::document_meta";
+const LOG: &str = "mod_runr::web::document_meta";
 
 /// Attribute marking the favicon `<link>` this module owns.
 const FAVICON_MARKER: &str = "data-app-favicon";
@@ -26,7 +26,7 @@ static LAST: Mutex<Option<usize>> = Mutex::new(None);
 static LAST_TITLE: Mutex<Option<String>> = Mutex::new(None);
 
 /// Asset-source path of the embedded 64px branded PNG drawn as canvas base.
-const BASE_ICON_PATH: &str = "app-icon/hicolor/64x64/apps/gpui-starter.png";
+const BASE_ICON_PATH: &str = "app-icon/hicolor/64x64/apps/mod-runr.png";
 
 // HtmlImageElement is !Send, so unlike LAST it cannot live in a static
 // Mutex; thread-local storage matches the single JS thread.
@@ -154,7 +154,7 @@ fn update(cx: &App) {
 
 /// `"<app> — <route> [(unread)]"`.
 fn compose_title(route_title: &str, unread: usize) -> String {
-    let mut title = format!("{} — {}", env!("CARGO_PKG_NAME"), route_title);
+    let mut title = format!("{} — {}", crate::app::APP_NAME, route_title);
     if unread > 0 {
         title.push_str(&format!(" ({unread})"));
     }

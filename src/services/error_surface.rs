@@ -75,7 +75,7 @@ pub fn report(
                 .spawn(async move {
                     if let Err(err) = persist_error(&*backend, &record_clone).await {
                         tracing::warn!(
-                            target: "gpui_starter::error_surface",
+                            target: "mod_runr::error_surface",
                             error = %err,
                             "failed to persist error to sqlite"
                         );
@@ -86,7 +86,7 @@ pub fn report(
             _cx.spawn(async move |_| {
                 if let Err(err) = persist_error(&*backend, &record_clone).await {
                     tracing::warn!(
-                        target: "gpui_starter::error_surface",
+                        target: "mod_runr::error_surface",
                         error = %err,
                         "failed to persist error to opfs storage"
                     );

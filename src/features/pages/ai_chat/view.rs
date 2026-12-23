@@ -23,7 +23,7 @@ impl AiResponseView {
     pub fn new(prompt: impl Into<String>) -> Self {
         let prompt = prompt.into();
         tracing::debug!(
-            target: "gpui_starter::features::pages::ai_chat",
+            target: "mod_runr::features::pages::ai_chat",
             prompt_len = prompt.len(),
             "AiResponseView created"
         );
@@ -56,7 +56,7 @@ impl AiResponseView {
     pub fn finish_streaming(&mut self) {
         if self.is_streaming {
             tracing::debug!(
-                target: "gpui_starter::features::pages::ai_chat",
+                target: "mod_runr::features::pages::ai_chat",
                 "assistant stream finished"
             );
         }
@@ -67,7 +67,7 @@ impl AiResponseView {
     pub fn set_error(&mut self, error: impl Into<String>) {
         let error = error.into();
         tracing::warn!(
-            target: "gpui_starter::features::pages::ai_chat",
+            target: "mod_runr::features::pages::ai_chat",
             error = %error,
             "assistant stream errored"
         );
