@@ -204,12 +204,12 @@ fn handle_panic(summary: &str, is_render: bool) {
         );
 
         if let Err(err) = crate::services::crash_report::write_crash_report(&report, data_dir) {
-            eprintln!("[gpui_starter::lifecycle] failed to write crash report: {err}");
+            eprintln!("[mod_runr::lifecycle] failed to write crash report: {err}");
         }
     }
 
     // stderr, not tracing: the subscriber may be the borrowed state.
-    eprintln!("[gpui_starter::lifecycle] panic captured: {summary}");
+    eprintln!("[mod_runr::lifecycle] panic captured: {summary}");
     HANDLING_PANIC.store(false, Ordering::SeqCst);
 }
 
@@ -242,7 +242,7 @@ pub fn write_crash_marker() {
         .and_then(|mut file| write!(file, "pid={pid}\nstarted_at={timestamp}\n"))
     {
         tracing::warn!(
-            target: "gpui_starter::lifecycle",
+            target: "mod_runr::lifecycle",
             path = %path.display(),
             error = %err,
             "failed to write crash marker"
@@ -258,7 +258,7 @@ pub fn check_previous_crash() -> Option<String> {
             Ok(contents) => Some(contents),
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::lifecycle",
+                    target: "mod_runr::lifecycle",
                     path = %path.display(),
                     error = %err,
                     "crash marker exists but could not be read"
@@ -280,7 +280,7 @@ pub fn remove_crash_marker() {
         && let Err(err) = fs::remove_file(&path)
     {
         tracing::warn!(
-            target: "gpui_starter::lifecycle",
+            target: "mod_runr::lifecycle",
             path = %path.display(),
             error = %err,
             "failed to remove crash marker"

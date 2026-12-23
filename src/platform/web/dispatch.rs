@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use gpui_kit::App;
 
-const LOG: &str = "gpui_starter::web::dispatch";
+const LOG: &str = "mod_runr::web::dispatch";
 
 static QUEUE: OnceLock<flume::Sender<Box<dyn FnOnce(&mut App) + Send>>> = OnceLock::new();
 

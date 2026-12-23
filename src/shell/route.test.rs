@@ -2,21 +2,21 @@ use super::*;
 
 #[test]
 fn parses_supported_deep_links() {
-    let home = AppRoute::parse_deep_link("gpui-starter://home").unwrap();
+    let home = AppRoute::parse_deep_link("mod-runr://home").unwrap();
     assert_eq!(home, AppRoute::Page(Page::Home));
-    assert_eq!(home.to_url(), "gpui-starter://home");
+    assert_eq!(home.to_url(), "mod-runr://home");
     assert_eq!(
-        AppRoute::parse_deep_link("gpui-starter://settings/notifications").unwrap(),
+        AppRoute::parse_deep_link("mod-runr://settings/notifications").unwrap(),
         AppRoute::SettingsNotifications
     );
     #[cfg(feature = "diagnostics")]
     assert_eq!(
-        AppRoute::parse_deep_link("gpui-starter://diagnostics").unwrap(),
+        AppRoute::parse_deep_link("mod-runr://diagnostics").unwrap(),
         AppRoute::Page(Page::Diagnostics)
     );
     #[cfg(feature = "notifications")]
     assert_eq!(
-        AppRoute::parse_deep_link("gpui-starter://notifications").unwrap(),
+        AppRoute::parse_deep_link("mod-runr://notifications").unwrap(),
         AppRoute::Page(Page::Notifications)
     );
 }
@@ -24,7 +24,7 @@ fn parses_supported_deep_links() {
 #[test]
 fn rejects_unknown_deep_links() {
     assert!(AppRoute::parse_deep_link("https://example.com").is_err());
-    assert!(AppRoute::parse_deep_link("gpui-starter://missing").is_err());
+    assert!(AppRoute::parse_deep_link("mod-runr://missing").is_err());
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn rejects_wrong_scheme() {
 
 #[test]
 fn rejects_unexpected_host() {
-    let err = AppRoute::parse_deep_link("gpui-starter://evil-host").unwrap_err();
+    let err = AppRoute::parse_deep_link("mod-runr://evil-host").unwrap_err();
     let msg = err.to_string();
     assert!(
         msg.contains("unexpected host"),
@@ -49,7 +49,7 @@ fn rejects_unexpected_host() {
 
 #[test]
 fn rejects_path_traversal_in_segment() {
-    let err = AppRoute::parse_deep_link("gpui-starter://settings/..%2Fetc").unwrap_err();
+    let err = AppRoute::parse_deep_link("mod-runr://settings/..%2Fetc").unwrap_err();
     let msg = err.to_string();
     assert!(
         msg.contains("path traversal") || msg.contains("forbidden character"),
@@ -61,7 +61,7 @@ fn rejects_path_traversal_in_segment() {
 fn rejects_percent_encoded_nul_in_segment() {
     // `Url::parse` percent-encodes NUL, so the validator sees `%00notifications`
     // and rejects it as an unknown route; raw `\0` never survives URL parsing.
-    let err = AppRoute::parse_deep_link("gpui-starter://settings/%00notifications").unwrap_err();
+    let err = AppRoute::parse_deep_link("mod-runr://settings/%00notifications").unwrap_err();
     let msg = err.to_string();
     assert!(
         msg.contains("unknown route"),
@@ -71,7 +71,7 @@ fn rejects_percent_encoded_nul_in_segment() {
 
 #[test]
 fn accepts_deep_link_with_clean_query_params() {
-    let result = AppRoute::parse_deep_link("gpui-starter://home?ref=test&source=menu");
+    let result = AppRoute::parse_deep_link("mod-runr://home?ref=test&source=menu");
     assert!(result.is_ok());
     assert_eq!(result.unwrap(), AppRoute::Page(Page::Home));
 }
@@ -181,13 +181,13 @@ fn hash_and_url_forms_agree_on_the_route_set() {
     for page in Page::all() {
         let route = AppRoute::Page(*page);
         let url = route.to_url();
-        let expected_hash = format!("#/{}", url.trim_start_matches("gpui-starter://"));
+        let expected_hash = format!("#/{}", url.trim_start_matches("mod-runr://"));
         assert_eq!(route.to_hash(), expected_hash);
     }
     let route = AppRoute::SettingsNotifications;
     assert_eq!(
         route.to_hash(),
-        format!("#/{}", route.to_url().trim_start_matches("gpui-starter://"))
+        format!("#/{}", route.to_url().trim_start_matches("mod-runr://"))
     );
 }
 

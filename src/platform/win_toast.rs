@@ -18,11 +18,11 @@ use crate::notifications::{
     NotificationRequest,
 };
 
-const LOG: &str = "gpui_starter::win_toast";
+const LOG: &str = "mod_runr::win_toast";
 const REPLY_INPUT_ID: &str = "reply";
 // Toast identity is the (group, tag) pair; the constant group scopes the
 // thread-derived tags the way the web backend's `tag` field does.
-const MESSAGE_GROUP: &str = "gpui-starter";
+const MESSAGE_GROUP: &str = "mod-runr";
 
 /// One callback shared by every toast, mirroring user-notify's single
 /// manager callback; the `tag` field tells responses apart.

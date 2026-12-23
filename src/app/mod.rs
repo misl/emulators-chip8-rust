@@ -2,6 +2,9 @@ pub mod actions;
 pub mod assets;
 pub mod init;
 pub mod keys;
+/// The name shown to users: window title, About, browser tab.
+pub const APP_NAME: &str = "RomRunR";
+
 pub mod lifecycle;
 pub mod locale;
 #[cfg(not(target_family = "wasm"))]

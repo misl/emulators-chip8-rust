@@ -7,7 +7,7 @@ use wasm_bindgen::{JsCast as _, JsValue, prelude::Closure};
 
 use crate::{events::AppEventKind, routes::AppRoute};
 
-const LOG: &str = "gpui_starter::web::router";
+const LOG: &str = "mod_runr::web::router";
 
 /// Last hash this module pushed or dispatched. Browsers fire `hashchange`
 /// and `popstate` for one back/forward traversal; the second event is a no-op.

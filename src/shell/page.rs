@@ -34,7 +34,7 @@ pub enum Page {
 impl Page {
     pub fn title(&self) -> &'static str {
         match self {
-            Page::Home => "Home",
+            Page::Home => "Gallery",
             Page::Emulator => "Emulator",
             Page::Form => "Form",
             Page::Settings => "Settings",
@@ -140,7 +140,7 @@ impl Page {
 
     pub fn icon(&self) -> IconName {
         match self {
-            Page::Home => IconName::Inbox,
+            Page::Home => IconName::GalleryVerticalEnd,
             Page::Emulator => IconName::Play,
             Page::Form => IconName::File,
             Page::Settings => IconName::Settings2,

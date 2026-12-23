@@ -7,7 +7,7 @@ use crate::errors::AppError;
 /// Plain free fn, safe to call
 /// before any GPUI `App` exists (e.g. single-instance preflight).
 pub fn project_dirs() -> Option<ProjectDirs> {
-    ProjectDirs::from("com", "gpui-starter", "GPUI Starter")
+    ProjectDirs::from("com", "mod-runr", "mod-runr")
 }
 
 #[derive(Clone, Debug)]
@@ -21,11 +21,11 @@ pub struct AppPaths {
 }
 
 impl AppPaths {
-    /// Resolve the app's directories: rooted at `$GPUI_STARTER_HOME` when
+    /// Resolve the app's directories: rooted at `$MOD_RUNR_HOME` when
     /// set (tests, sandboxes), else the OS-standard ProjectDirs locations.
     pub fn new() -> Result<Self, AppError> {
-        // Empty counts as unset: GPUI_STARTER_HOME="" keeps the real dirs.
-        let home = std::env::var_os("GPUI_STARTER_HOME")
+        // Empty counts as unset: MOD_RUNR_HOME="" keeps the real dirs.
+        let home = std::env::var_os("MOD_RUNR_HOME")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from);
         // The override is the single root: config, data, and cache share it.

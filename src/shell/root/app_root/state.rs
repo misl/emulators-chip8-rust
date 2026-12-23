@@ -129,7 +129,7 @@ impl AppRoot {
                         });
                     }
                     AppEventKind::AppError { message, severity } => {
-                        tracing::warn!(target: "gpui_starter::root", error = %message, ?severity, "app error event received");
+                        tracing::warn!(target: "mod_runr::root", error = %message, ?severity, "app error event received");
                         crate::error_surface::report(
                             message,
                             severity,
@@ -147,7 +147,7 @@ impl AppRoot {
                     #[cfg(not(feature = "floating-ui"))]
                     AppEventKind::PaletteChanged { .. } => {}
                     AppEventKind::Test { message } => {
-                        tracing::info!(target: "gpui_starter::root", message, "test event received");
+                        tracing::info!(target: "mod_runr::root", message, "test event received");
                     }
                     AppEventKind::RemoteCommand(cmd) => {
                         // Forwarded commands arrive from a second instance over
@@ -170,7 +170,7 @@ impl AppRoot {
                                         root.update(cx, |_, window, _| window.activate_window())
                                 {
                                     tracing::warn!(
-                                        target: "gpui_starter::root",
+                                        target: "mod_runr::root",
                                         error = %err,
                                         "failed to raise the root window"
                                     );
@@ -180,7 +180,7 @@ impl AppRoot {
                             | ForwardedCommand::Quit
                             | ForwardedCommand::ReloadConfig => {
                                 tracing::debug!(
-                                    target: "gpui_starter::root",
+                                    target: "mod_runr::root",
                                     cmd = %cmd.label(),
                                     "remote command forwarded (no-op at boilerplate level)"
                                 );
@@ -266,7 +266,7 @@ impl AppRoot {
     pub(crate) fn active_page_view(&mut self, cx: &mut Context<Self>) -> AnyView {
         if crate::lifecycle::take_render_panic() {
             tracing::warn!(
-                target: "gpui_starter::root",
+                target: "mod_runr::root",
                 "render panic detected – activating error boundary"
             );
             self.render_error = true;
@@ -319,7 +319,7 @@ impl AppRoot {
             return;
         }
         let route_url = route.to_url();
-        tracing::info!(target: "gpui_starter::root", route = ?route, route_url, "navigating");
+        tracing::info!(target: "mod_runr::root", route = ?route, route_url, "navigating");
         self.active_route = route.clone();
         cx.set_global(ActivePage(route.page_for_render()));
         self.render_error = false;
@@ -423,7 +423,7 @@ where
     cx.defer(move |cx| {
         if let Err(err) = handle.update(cx, f) {
             tracing::warn!(
-                target: "gpui_starter::root",
+                target: "mod_runr::root",
                 error = %err,
                 "root window unavailable for deferred navigation"
             );

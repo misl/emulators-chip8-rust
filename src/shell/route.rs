@@ -3,7 +3,7 @@ use url::Url;
 
 use crate::{errors::AppError, page::Page};
 
-pub const APP_URL_SCHEME: &str = "gpui-starter";
+pub const APP_URL_SCHEME: &str = "mod-runr";
 
 const INVALID_SEGMENT_CHARS: &[char] = &['/', '\\', '<', '>', '|', '"'];
 

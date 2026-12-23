@@ -105,5 +105,5 @@ fn unthreaded_requests_get_distinct_uuid_tags() {
 fn notifier_aumid_is_the_installed_shortcut_aumid() {
     // The notifier id and toast_identity's shortcut install share this
     // constant, whose value must also match the macOS bundle id verbatim.
-    assert_eq!(DESKTOP_ENTRY_ID, "com.gpui-starter.app");
+    assert_eq!(DESKTOP_ENTRY_ID, "com.mod-runr.app");
 }

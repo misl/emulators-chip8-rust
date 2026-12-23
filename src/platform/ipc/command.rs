@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-const LOG: &str = "gpui_starter::ipc::command";
+const LOG: &str = "mod_runr::ipc::command";
 
 /// A command a second instance can trigger in the primary process.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -15,7 +15,7 @@ pub enum ForwardedCommand {
     TogglePalette,
     Quit,
     ReloadConfig,
-    /// Open a deep link (`gpui-starter://...`) in the primary instance.
+    /// Open a deep link (`mod-runr://...`) in the primary instance.
     DeepLink(String),
 }
 

@@ -75,7 +75,7 @@ fn force_cancel_remaining(cx: &mut App) {
     }
     if changed {
         tracing::info!(
-            target: "gpui_starter::tasks",
+            target: "mod_runr::tasks",
             "force-cancelled remaining tasks after drain timeout"
         );
     }
@@ -90,14 +90,14 @@ pub fn drain_with_timeout(timeout: Duration, cx: &mut App) -> Task<()> {
             let active = cx.update(|cx| active_count(cx));
             if active == 0 {
                 tracing::info!(
-                    target: "gpui_starter::tasks",
+                    target: "mod_runr::tasks",
                     "all background tasks drained cooperatively"
                 );
                 return;
             }
             if start.elapsed() >= timeout {
                 tracing::warn!(
-                    target: "gpui_starter::tasks",
+                    target: "mod_runr::tasks",
                     elapsed_ms = start.elapsed().as_millis() as u64,
                     remaining = active,
                     "drain deadline exceeded, force-cancelling remaining tasks"

@@ -8,18 +8,18 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::{Context, Result};
 use tracing::{error, info};
 
-const LOG: &str = "gpui_starter::reload";
+const LOG: &str = "mod_runr::reload";
 
 /// Set by [`request_reload`], polled by the host after GPUI has shut down.
 static RELOAD_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 /// Set child-only by the Windows spawner so preflight retries the instance
 /// lock while the old process dies.
-pub const RESTART_HANDOFF_ENV: &str = "GPUI_STARTER_RESTART_HANDOFF";
+pub const RESTART_HANDOFF_ENV: &str = "MOD_RUNR_RESTART_HANDOFF";
 
 /// Restart timestamps (unix millis, comma-separated), set child-only: statics
 /// reset across exec, so this env var is the child's only memory of the chain.
-const RESTART_HISTORY_ENV: &str = "GPUI_STARTER_RESTART_HISTORY";
+const RESTART_HISTORY_ENV: &str = "MOD_RUNR_RESTART_HISTORY";
 
 const RESTART_WINDOW_MS: u64 = 60_000;
 const MAX_RESTARTS_PER_WINDOW: usize = 3;
@@ -84,7 +84,7 @@ pub fn perform_reload() -> Result<()> {
                 MAX_RESTARTS_PER_WINDOW,
                 RESTART_WINDOW_MS / 1000
             );
-            eprintln!("[gpui_starter::reload] {reason}");
+            eprintln!("[mod_runr::reload] {reason}");
             crate::lifecycle::track_recent_error(reason);
             Ok(())
         }

@@ -245,11 +245,11 @@ impl Render for AppRoot {
                 // Force a re-render by calling notify, since set_route
                 // no-ops when the route is unchanged.
                 cx.notify();
-                tracing::info!(target: "gpui_starter::root", page = ?current, "page refreshed");
+                tracing::info!(target: "mod_runr::root", page = ?current, "page refreshed");
             }))
             .on_action(cx.listener(|this, _: &ReloadCurrentPage, _, cx| {
                 tracing::info!(
-                    target: "gpui_starter::root",
+                    target: "mod_runr::root",
                     "reloading page after render error"
                 );
                 this.render_error = false;
@@ -259,7 +259,7 @@ impl Render for AppRoot {
             // Test the boundary UI without a real render panic (fatal in GPUI).
             .on_action(cx.listener(|this, action: &TriggerRenderError, _, cx| {
                 tracing::info!(
-                    target: "gpui_starter::root",
+                    target: "mod_runr::root",
                     message = %action.message,
                     "error boundary activated via TriggerRenderError action"
                 );
@@ -277,7 +277,7 @@ impl Render for AppRoot {
 
         if frame_time::is_slow_frame(elapsed_us) {
             tracing::warn!(
-                target: "gpui_starter::root::render",
+                target: "mod_runr::root::render",
                 route = %self.active_route.title(),
                 elapsed_us,
                 threshold_us = frame_time::SLOW_FRAME_THRESHOLD_US,

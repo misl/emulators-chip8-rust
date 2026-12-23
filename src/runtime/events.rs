@@ -52,7 +52,7 @@ impl Global for AppEventQueue {}
 pub fn emit(kind: AppEventKind, cx: &mut App) {
     let event = AppEvent::new(kind);
     tracing::debug!(
-        target: "gpui_starter::events",
+        target: "mod_runr::events",
         event_id = %event.id,
         kind = ?event.kind,
         "emitting app event"
@@ -64,7 +64,7 @@ pub fn emit_error(error: AppError, cx: &mut App) {
     let severity = error.severity();
     let message = error.to_string();
     tracing::warn!(
-        target: "gpui_starter::events",
+        target: "mod_runr::events",
         severity = ?severity,
         error = %message,
         "emitting app error"

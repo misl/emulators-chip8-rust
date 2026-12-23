@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use crate::app::{LOCALE_EN, LOCALE_ZH_CN};
 use crate::state::config_store::{AppConfig, PersistedWindowBounds};
 
-const LOG_TARGET: &str = "gpui_starter::config_validation";
+const LOG_TARGET: &str = "mod_runr::config_validation";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LintSeverity {

@@ -20,7 +20,7 @@ impl TokioRuntime {
             Ok(runtime) => Arc::new(runtime),
             Err(err) => {
                 tracing::warn!(
-                    target: "gpui_starter::tokio_runtime",
+                    target: "mod_runr::tokio_runtime",
                     error = %err,
                     "multi-thread runtime unavailable; falling back to a current-thread runtime"
                 );
@@ -40,7 +40,7 @@ impl TokioRuntime {
                 fallback
             }
         };
-        tracing::info!(target: "gpui_starter::tokio_runtime", "tokio runtime created");
+        tracing::info!(target: "mod_runr::tokio_runtime", "tokio runtime created");
 
         // Build the reqwest client inside the runtime context so the connector
         // can resolve DNS via tokio.
@@ -68,7 +68,7 @@ impl TokioRuntime {
             .build()
             .expect("failed to create tokio runtime shim");
         tracing::info!(
-            target: "gpui_starter::tokio_runtime",
+            target: "mod_runr::tokio_runtime",
             "tokio current-thread runtime shim created (wasm; not driven)"
         );
 

@@ -110,7 +110,7 @@ mod native {
     use super::{Beeper, Tone};
 
     const BUFFER_FRAMES: u32 = 512;
-    const LOG: &str = "gpui_starter::emulator::sound";
+    const LOG: &str = "mod_runr::emulator::sound";
 
     /// Plays a tone on the default output device while it is on. The stream
     /// runs for the beeper's whole life and writes silence while it is off.
@@ -125,7 +125,7 @@ mod native {
             match open(on.clone(), enabled) {
                 Ok(stream) => Some(Self { on, _stream: stream }),
                 Err(reason) => {
-                    tracing::warn!(target: "gpui_starter::emulator::sound", %reason, "no audio output; running silent");
+                    tracing::warn!(target: "mod_runr::emulator::sound", %reason, "no audio output; running silent");
                     None
                 }
             }

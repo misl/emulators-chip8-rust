@@ -330,7 +330,7 @@ async fn prompt_paths(
 #[cfg(target_family = "wasm")]
 fn report_dialog_unavailable(action: &'static str, cx: &mut AsyncApp) {
     tracing::debug!(
-        target: "gpui_starter::desktop_actions",
+        target: "mod_runr::desktop_actions",
         action,
         "file dialog unavailable on wasm"
     );
@@ -352,7 +352,7 @@ fn commit_pick_outcome(
     match outcome {
         PickOutcome::Picked(path) => {
             tracing::info!(
-                target: "gpui_starter::desktop_actions",
+                target: "mod_runr::desktop_actions",
                 file = %path.display(),
                 "file picker result"
             );
@@ -361,7 +361,7 @@ fn commit_pick_outcome(
         }
         PickOutcome::Cancelled => {
             tracing::info!(
-                target: "gpui_starter::desktop_actions",
+                target: "mod_runr::desktop_actions",
                 "file picker cancelled"
             );
             cx.update(|app| update_result(action, None, app));
@@ -378,7 +378,7 @@ fn watch_path(path: PathBuf, cx: &mut App) -> Result<u64, DesktopActionError> {
     let result = register_watcher(&path, cx);
     match &result {
         Ok(watcher_id) => tracing::info!(
-            target: "gpui_starter::desktop_actions",
+            target: "mod_runr::desktop_actions",
             watcher_id,
             path = %path.display(),
             "watcher registered"
@@ -407,14 +407,14 @@ fn register_watcher(path: &Path, cx: &mut App) -> Result<u64, DesktopActionError
     let mut watcher =
         notify::recommended_watcher(move |result: notify::Result<notify::Event>| match result {
             Ok(event) => tracing::debug!(
-                target: "gpui_starter::desktop_actions",
+                target: "mod_runr::desktop_actions",
                 watcher_id,
                 kind = ?event.kind,
                 paths = ?event.paths,
                 "watch event"
             ),
             Err(err) => tracing::warn!(
-                target: "gpui_starter::desktop_actions",
+                target: "mod_runr::desktop_actions",
                 watcher_id,
                 error = %err,
                 "watch event error"
@@ -488,7 +488,7 @@ fn build_diagnostics_text(cx: &App) -> String {
         .unwrap_or(crate::lifecycle::LifecycleStage::Starting);
     format!(
         "app={} version={} route={} lifecycle={:?}",
-        env!("CARGO_PKG_NAME"),
+        crate::app::APP_NAME,
         env!("CARGO_PKG_VERSION"),
         app_state.active_route.to_url(),
         stage
@@ -541,7 +541,7 @@ fn update_result(action: &str, error: Option<String>, cx: &mut App) {
     });
     if let Some(error) = error {
         tracing::warn!(
-            target: "gpui_starter::desktop_actions",
+            target: "mod_runr::desktop_actions",
             action,
             error = %error,
             "desktop action failed"
@@ -561,7 +561,7 @@ fn update_result(action: &str, error: Option<String>, cx: &mut App) {
         );
     } else {
         tracing::debug!(
-            target: "gpui_starter::desktop_actions",
+            target: "mod_runr::desktop_actions",
             action,
             "desktop action succeeded"
         );
@@ -644,7 +644,7 @@ mod tests {
         cx.update(|app| {
             crate::error_surface::initialize(app);
             initialize(app);
-            let missing = std::env::temp_dir().join("gpui-starter-desktop-actions-missing");
+            let missing = std::env::temp_dir().join("mod-runr-desktop-actions-missing");
             let result = watch_path(missing, app);
             assert!(result.is_err(), "watching a missing directory must fail");
             let snap = snapshot(app);

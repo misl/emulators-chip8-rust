@@ -1,10 +1,10 @@
-about_tagline: A boilerplate for GPUI desktop apps.
+about_tagline: A CHIP-8 emulator with a gallery of ROMs.
 about_title: About
 about_version: Version %{version}
 command_about: About
 command_copy_diagnostics_failed: Copy diagnostics failed
 command_dark_mode: Dark Mode
-command_home: Home
+command_home: Gallery
 command_light_mode: Light Mode
 command_open_logs_failed: Open logs folder failed
 command_reason_clipboard_unavailable: Clipboard backend unavailable
@@ -85,7 +85,7 @@ menu_window_toggle_search: Toggle Search
 nav_about: About
 nav_emulator: Emulator
 nav_error_playground: Error Playground
-nav_home: Home
+nav_home: Gallery
 nav_settings: Settings
 palette_dialog: Command palette
 palette_hint_close: close

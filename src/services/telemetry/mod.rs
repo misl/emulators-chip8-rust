@@ -16,7 +16,7 @@ const DEFAULT_OTLP_ENDPOINT: &str = "http://localhost:4318";
 const ENV_OTLP_ENDPOINT: &str = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
 #[cfg(feature = "otlp")]
-const SERVICE_NAME: &str = "gpui-starter";
+const SERVICE_NAME: &str = "mod-runr";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TelemetryMode {
@@ -139,7 +139,7 @@ pub fn set_mode(mode: TelemetryMode, consented: bool, endpoint: Option<&str>, cx
     };
 
     tracing::info!(
-        target: "gpui_starter::telemetry",
+        target: "mod_runr::telemetry",
         consented = next.consented,
         enabled = next.enabled,
         mode = ?next.mode,
@@ -202,7 +202,7 @@ pub fn flush(cx: &mut App) {
 pub fn shutdown(cx: &mut App) {
     let state = snapshot(cx);
     tracing::debug!(
-        target: "gpui_starter::telemetry",
+        target: "mod_runr::telemetry",
         enabled = state.enabled,
         mode = ?state.mode,
         events_recorded = state.events_recorded,

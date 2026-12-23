@@ -4,7 +4,7 @@
 use js_sys::Promise;
 use wasm_bindgen::{JsValue, prelude::Closure};
 
-const LOG: &str = "gpui_starter::web::clipboard";
+const LOG: &str = "mod_runr::web::clipboard";
 
 /// Whether `navigator.clipboard` exists (secure contexts only).
 pub fn is_available() -> bool {

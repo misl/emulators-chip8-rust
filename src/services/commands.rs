@@ -148,7 +148,7 @@ pub const REGISTRY: &[CommandSpec] = &[
         CommandId::OpenHome,
         "command_home",
         "command_home_subtitle",
-        IconName::Inbox,
+        IconName::GalleryVerticalEnd,
     ),
     command(
         CommandId::OpenForm,
@@ -278,7 +278,7 @@ pub fn execute(id: CommandId, cx: &mut App) {
     let availability = availability(id, cx);
     if !availability.enabled {
         tracing::warn!(
-            target: "gpui_starter::commands",
+            target: "mod_runr::commands",
             command = ?id,
             reason = ?availability.disabled_reason,
             "command ignored"
@@ -299,17 +299,17 @@ pub fn execute(id: CommandId, cx: &mut App) {
             if let Err(error) = crate::desktop_actions::copy_diagnostics(cx) {
                 // update_result inside desktop_actions already reports this
                 // failure; a second record would double every toast.
-                tracing::warn!(target: "gpui_starter::commands", %error, "copy diagnostics failed");
+                tracing::warn!(target: "mod_runr::commands", %error, "copy diagnostics failed");
             }
         }
         CommandId::OpenLogsFolder => {
             if let Err(error) = crate::desktop_actions::open_logs_folder(cx) {
-                tracing::warn!(target: "gpui_starter::commands", %error, "open logs folder failed");
+                tracing::warn!(target: "mod_runr::commands", %error, "open logs folder failed");
             }
         }
         CommandId::OpenConfigFolder => {
             if let Err(error) = crate::desktop_actions::open_config_folder(cx) {
-                tracing::warn!(target: "gpui_starter::commands", %error, "open config folder failed");
+                tracing::warn!(target: "mod_runr::commands", %error, "open config folder failed");
             }
         }
         CommandId::Undo => {
@@ -341,7 +341,7 @@ pub fn execute(id: CommandId, cx: &mut App) {
                 }
                 None => {
                     tracing::warn!(
-                        target: "gpui_starter::commands",
+                        target: "mod_runr::commands",
                         "sign-out requested without an auth controller"
                     );
                 }
