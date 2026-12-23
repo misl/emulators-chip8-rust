@@ -111,7 +111,6 @@ settings_auth_signing_in: Signing in…
 settings_auth_store: Token store
 settings_auth_title: Account
 settings_background_notification_body: This tests background-worthy delivery and degraded fallback behavior.
-settings_check_connectivity_now: Check Connectivity Now
 settings_daemon_capabilities: Daemon capabilities
 settings_dark_mode: Dark Mode
 settings_degraded: Degraded
@@ -184,27 +183,15 @@ sidebar_main_navigation: Main navigation
 sidebar_navigation: Navigation
 status_a11y: Status
 status_beeper: Beeper
-status_degraded: Degraded
-status_last_error: LastError
-status_no: "No"
 status_none: None
-status_notifications: Notifications
 status_off: "Off"
 status_on: "On"
 status_rom: ROM
 status_route: Route
-status_session: Session
-status_session_error: Error
-status_session_signed_in: SignedIn
-status_session_signed_out: SignedOut
-status_session_signing_in: SigningIn
-status_unknown: Unknown
 status_update: Update
 status_update_available: available
 status_update_checking: checking...
 status_update_error: error
-tab_title_filtered: Filtered
-tab_title_offline: Offline
 titlebar_account: Account
 titlebar_account_error: Sign-in error
 titlebar_account_sign_in: Sign in
@@ -218,5 +205,4 @@ titlebar_font_size: Font Size
 titlebar_font_small: Small
 titlebar_notifications: Notifications
 titlebar_radius_default: 6px (default)
-titlebar_search: Search
 titlebar_theme_label: 'theme:'

@@ -3,7 +3,7 @@ mod beeper;
 use std::time::Duration;
 
 use gpui_kit::component::{
-    ActiveTheme as _,
+    ActiveTheme as _, Disableable as _, Icon, IconName,
     button::{Button, ButtonVariants as _},
     h_flex, v_flex,
 };
@@ -50,10 +50,21 @@ fn publish_beeper(on: bool, cx: &mut App) {
     }
 }
 
+/// Transport state, like the keys of a cassette player.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Transport {
+    Stopped,
+    Playing,
+    Paused,
+}
+
+/// Lucide's "rewind": two triangles pointing left.
+const REWIND_ICON: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 12 18z"/><path d="M22 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 22 18z"/></svg>"#;
+
 pub struct EmulatorPage {
     emulator: Chip8,
     rom: usize,
-    paused: bool,
+    transport: Transport,
     focus_handle: FocusHandle,
     _frame_task: Task<()>,
 }
@@ -89,7 +100,7 @@ impl EmulatorPage {
         let mut page = Self {
             emulator: Chip8::with_beeper(beeper::create()),
             rom: 0,
-            paused: false,
+            transport: Transport::Stopped,
             focus_handle,
             _frame_task: frame_task,
         };
@@ -105,8 +116,49 @@ impl EmulatorPage {
         publish_beeper(self.emulator.beeper.is_on(), cx);
     }
 
+    /// Starts, or resumes after a pause.
+    fn play(&mut self, cx: &mut App) {
+        self.transport = Transport::Playing;
+        self.sync_beeper(cx);
+    }
+
+    /// Toggles between holding the program where it is (silent) and resuming.
+    fn toggle_pause(&mut self, cx: &mut App) {
+        self.transport = match self.transport {
+            Transport::Playing => Transport::Paused,
+            Transport::Paused => Transport::Playing,
+            Transport::Stopped => return,
+        };
+        self.sync_beeper(cx);
+    }
+
+    /// Halts and puts the program back at its start, with a blank screen.
+    fn stop(&mut self, cx: &mut App) {
+        self.transport = Transport::Stopped;
+        self.load_rom(self.rom, cx);
+    }
+
+    /// Goes back to the start of the program; keeps playing if it was playing.
+    fn rewind(&mut self, cx: &mut App) {
+        self.load_rom(self.rom, cx);
+        self.sync_beeper(cx);
+    }
+
+    /// The beeper sounds only while playing and the sound timer is running.
+    fn sync_beeper(&mut self, cx: &mut App) {
+        let beeping = self.transport == Transport::Playing && self.emulator.st > 0;
+        if beeping != self.emulator.beeper.is_on() {
+            if beeping {
+                self.emulator.beeper.turn_on();
+            } else {
+                self.emulator.beeper.turn_off();
+            }
+        }
+        publish_beeper(self.emulator.beeper.is_on(), cx);
+    }
+
     fn run_frames(&mut self, frames: u64, cx: &mut Context<Self>) {
-        if self.paused {
+        if self.transport != Transport::Playing {
             return;
         }
         for _ in 0..frames {
@@ -122,6 +174,25 @@ impl EmulatorPage {
         }
         self.emulator.tick_timers();
     }
+}
+
+/// One cassette-style key: `latched` shows it pressed in, like the key that
+/// is currently down on a tape deck.
+fn transport_button(
+    id: &'static str,
+    icon: Icon,
+    label: &'static str,
+    latched: bool,
+    disabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    let button = Button::new(id)
+        .icon(icon)
+        .tooltip(label)
+        .accessibility_label(label)
+        .disabled(disabled)
+        .on_click(on_click);
+    if latched { button.primary() } else { button.outline() }
 }
 
 /// Maps a key to the CHIP-8 hex keypad: the left QWERTY block mirrors the
@@ -152,6 +223,7 @@ impl Render for EmulatorPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let screen = self.emulator.display.screen;
         let (width, height) = (self.emulator.display.width, self.emulator.display.height);
+        let transport = self.transport;
         let on = cx.theme().foreground;
         let off = cx.theme().background;
 
@@ -208,28 +280,59 @@ impl Render for EmulatorPage {
             .gap_3()
             .p_4()
             .child(roms)
+            .child(div().relative().flex_1().min_h_0().overflow_hidden().child(screen_view))
             .child(
-                h_flex().gap_2().child(
-                    Button::new("emulator-pause")
-                        .outline()
-                        .label(if self.paused { "Resume" } else { "Pause" })
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.paused = !this.paused;
-                            // Silence the tone while paused; resume it if the sound timer is still running.
-                            let beeping = !this.paused && this.emulator.st > 0;
-                            if beeping != this.emulator.beeper.is_on() {
-                                if beeping {
-                                    this.emulator.beeper.turn_on();
-                                } else {
-                                    this.emulator.beeper.turn_off();
-                                }
-                            }
-                            publish_beeper(this.emulator.beeper.is_on(), cx);
+                h_flex()
+                    .gap_1()
+                    .justify_center()
+                    .child(transport_button(
+                        "emulator-rewind",
+                        Icon::default().data(REWIND_ICON),
+                        "Rewind",
+                        false,
+                        false,
+                        cx.listener(|this, _, window, cx| {
+                            this.rewind(cx);
                             this.focus_handle.focus(window, cx);
                             cx.notify();
-                        })),
-                ),
+                        }),
+                    ))
+                    .child(transport_button(
+                        "emulator-play",
+                        IconName::Play.into(),
+                        "Start",
+                        transport == Transport::Playing,
+                        transport == Transport::Playing,
+                        cx.listener(|this, _, window, cx| {
+                            this.play(cx);
+                            this.focus_handle.focus(window, cx);
+                            cx.notify();
+                        }),
+                    ))
+                    .child(transport_button(
+                        "emulator-pause",
+                        IconName::Pause.into(),
+                        if transport == Transport::Paused { "Resume" } else { "Pause" },
+                        transport == Transport::Paused,
+                        transport == Transport::Stopped,
+                        cx.listener(|this, _, window, cx| {
+                            this.toggle_pause(cx);
+                            this.focus_handle.focus(window, cx);
+                            cx.notify();
+                        }),
+                    ))
+                    .child(transport_button(
+                        "emulator-stop",
+                        IconName::Square.into(),
+                        "Stop",
+                        transport == Transport::Stopped,
+                        transport == Transport::Stopped,
+                        cx.listener(|this, _, window, cx| {
+                            this.stop(cx);
+                            this.focus_handle.focus(window, cx);
+                            cx.notify();
+                        }),
+                    )),
             )
-            .child(div().relative().flex_1().min_h_0().overflow_hidden().child(screen_view))
     }
 }

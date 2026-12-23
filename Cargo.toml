@@ -34,12 +34,10 @@ rust-i18n = "4"
 serde = { features = ["derive"], version = "1" }
 serde_json = "1"
 sys-locale = "0.3"
-tempfile = "3.27.0"
 thiserror = "2.0.18"
 tokio = { features = ["rt", "sync", "time", "io-util", "net", "rt-multi-thread"], version = "1" }
 tracing = "0.1"
 tracing-subscriber = { default-features = false, features = ["env-filter", "fmt", "registry"], version = "0.3" }
-unic-langid = "0.9"
 url = "2.5.8"
 uuid = { features = ["v4", "serde"], version = "1.23.1" }
 
@@ -47,7 +45,6 @@ uuid = { features = ["v4", "serde"], version = "1.23.1" }
 cpal = { version = "0.18", features = ["pulseaudio"] }
 arboard = { features = ["image-data"], version = "3.6.1" }
 interprocess = "2.4.2"
-network-interface = "2.0.3"
 open = "5.3.2"
 single-instance = "0.3.3"
 tracing-appender = "0.2"
@@ -70,3 +67,10 @@ windows = { features = ["Data_Xml_Dom", "Foundation_Collections", "Win32_Foundat
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+# The scaffold gates code on features this trimmed project does not declare.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("ai-chat", "analytics", "audio", "auth-core", "auth-social", "canvas", "canvas-showcase", "collab-canvas", "desktop-widgets", "devtools", "diagnostics", "floating-ui", "form", "full", "gallery", "gpui-form", "gpui-query", "image-editor", "infinite-canvas", "menubar-charts", "microphone", "model-viewer", "music", "notch", "notifications", "otlp", "platform-pack", "query", "query-devtools", "shader-canvas", "sign-in", "storage-sqlite", "system-controls", "tutorial", "updater", "waveform", "wgpu"))'] }

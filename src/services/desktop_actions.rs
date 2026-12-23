@@ -486,14 +486,12 @@ fn build_diagnostics_text(cx: &App) -> String {
         .try_global::<crate::lifecycle::LifecycleState>()
         .map(|s| s.stage)
         .unwrap_or(crate::lifecycle::LifecycleStage::Starting);
-    let connectivity = crate::connectivity::snapshot(cx);
     format!(
-        "app={} version={} route={} lifecycle={:?} connectivity={:?}",
+        "app={} version={} route={} lifecycle={:?}",
         env!("CARGO_PKG_NAME"),
         env!("CARGO_PKG_VERSION"),
         app_state.active_route.to_url(),
-        stage,
-        connectivity.state
+        stage
     )
 }
 

@@ -72,7 +72,7 @@ pub use services::system_controls;
 #[cfg(feature = "updater")]
 pub use services::updater;
 pub use services::{
-    accessibility, commands, connectivity, crash_report, desktop_actions, error_surface, first_run,
+    accessibility, commands, crash_report, desktop_actions, error_surface, first_run,
     i18n, logging, tasks, telemetry, undo_stack,
 };
 #[cfg(feature = "auth-core")]

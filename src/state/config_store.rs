@@ -76,6 +76,12 @@ pub struct AppConfig {
     pub version: u32,
     pub theme: String,
     pub scrollbar_show: Option<ScrollbarMode>,
+    /// Font size in px chosen from the title bar menu; `None` keeps the theme's.
+    #[serde(default)]
+    pub font_size: Option<f32>,
+    /// Border radius in px chosen from the title bar menu; `None` keeps the theme's.
+    #[serde(default)]
+    pub radius: Option<f32>,
     /// `None` follows the OS locale at startup; `Some` must name a bundled
     /// locale (`en`, `zh-CN`) or it normalizes back to `en`.
     pub locale: Option<String>,
@@ -172,6 +178,8 @@ impl Default for AppConfig {
             version: APP_STATE_VERSION,
             theme: "Default Light".to_string(),
             scrollbar_show: None,
+            font_size: None,
+            radius: None,
             locale: None,
             active_route: AppRoute::default(),
             sidebar_collapsed: false,
@@ -214,6 +222,9 @@ impl AppConfig {
         {
             self.locale = Some(LOCALE_EN.to_string());
         }
+        // A corrupt file must not plant an unusable size.
+        self.font_size = self.font_size.filter(|v| v.is_finite() && (8.0..=32.0).contains(v));
+        self.radius = self.radius.filter(|v| v.is_finite() && (0.0..=32.0).contains(v));
         if let Some(bounds) = &self.window_bounds
             && !bounds.is_plausible()
         {

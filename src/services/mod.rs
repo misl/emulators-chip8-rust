@@ -8,7 +8,6 @@ pub mod auth_social;
 #[cfg(feature = "auth-core")]
 pub mod auth_ui;
 pub mod commands;
-pub mod connectivity;
 pub mod crash_report;
 pub mod desktop_actions;
 pub mod error_surface;

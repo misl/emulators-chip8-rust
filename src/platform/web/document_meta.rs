@@ -1,4 +1,4 @@
-//! Browser-tab tray equivalent: canvas favicon with unread/connectivity badge
+//! Browser-tab tray equivalent: canvas favicon with an unread badge
 //! plus a `document.title` mirror, driven by the app globals.
 
 use std::cell::RefCell;
@@ -9,10 +9,7 @@ use wasm_bindgen::{JsCast as _, prelude::Closure};
 
 #[cfg(feature = "notifications")]
 use crate::notifications::inbox::NotificationInboxState;
-use crate::{
-    connectivity::{ConnectivitySnapshot, ConnectivityState},
-    routes::AppRoute,
-};
+use crate::routes::AppRoute;
 
 const LOG: &str = "gpui_starter::web::document_meta";
 
@@ -23,7 +20,7 @@ const FAVICON_MARKER: &str = "data-app-favicon";
 const ICON_SIZE: u32 = 64;
 
 /// Last applied favicon inputs — skips canvas redraws on no-op updates.
-static LAST: Mutex<Option<(usize, ConnectivityState)>> = Mutex::new(None);
+static LAST: Mutex<Option<usize>> = Mutex::new(None);
 
 /// Last applied title — skips document.title writes on no-op updates.
 static LAST_TITLE: Mutex<Option<String>> = Mutex::new(None);
@@ -42,8 +39,6 @@ pub fn install(cx: &mut App) {
     update(cx);
     #[cfg(feature = "notifications")]
     cx.observe_global::<NotificationInboxState>(|cx| update(cx))
-        .detach();
-    cx.observe_global::<ConnectivitySnapshot>(|cx| update(cx))
         .detach();
     cx.observe_global::<crate::app_state::AppState>(|cx| update(cx))
         .detach();
@@ -129,9 +124,8 @@ fn update(cx: &App) {
     let unread = crate::notifications::inbox::unread_count(cx);
     #[cfg(not(feature = "notifications"))]
     let unread = 0;
-    let state = crate::connectivity::snapshot(cx).state;
 
-    let title = compose_title(&route_title, unread, &state);
+    let title = compose_title(&route_title, unread);
     let title_changed = match LAST_TITLE.lock().as_deref() {
         Ok(Some(last)) => *last != title,
         _ => true,
@@ -144,40 +138,25 @@ fn update(cx: &App) {
     }
 
     let changed = match LAST.lock().as_deref() {
-        Ok(Some(last)) => *last != (unread, state.clone()),
+        Ok(Some(last)) => *last != unread,
         _ => true,
     };
     if !changed {
         return;
     }
-    if let Some(data_url) = render_favicon(unread, &state) {
+    if let Some(data_url) = render_favicon(unread) {
         apply_favicon(&data_url);
     }
     if let Ok(mut last) = LAST.lock() {
-        *last = Some((unread, state));
+        *last = Some(unread);
     }
 }
 
-/// `"<app> — <route> [(unread)] [— Offline|Filtered]"`.
-fn compose_title(route_title: &str, unread: usize, state: &ConnectivityState) -> String {
+/// `"<app> — <route> [(unread)]"`.
+fn compose_title(route_title: &str, unread: usize) -> String {
     let mut title = format!("{} — {}", env!("CARGO_PKG_NAME"), route_title);
     if unread > 0 {
         title.push_str(&format!(" ({unread})"));
-    }
-    match state {
-        ConnectivityState::Offline => {
-            title.push_str(&format!(
-                " — {}",
-                crate::i18n::localize("tab_title_offline")
-            ));
-        }
-        ConnectivityState::CaptiveOrFiltered => {
-            title.push_str(&format!(
-                " — {}",
-                crate::i18n::localize("tab_title_filtered")
-            ));
-        }
-        _ => {}
     }
     title
 }
@@ -188,7 +167,7 @@ fn set_title(title: &str) {
     }
 }
 
-fn render_favicon(unread: usize, state: &ConnectivityState) -> Option<String> {
+fn render_favicon(unread: usize) -> Option<String> {
     // None until the branded base loads: the static icon <link> then keeps
     // serving the tab instead of a synthetic canvas mark.
     let image = BASE_IMAGE.with(|cell| cell.borrow().clone())?;
@@ -202,21 +181,6 @@ fn render_favicon(unread: usize, state: &ConnectivityState) -> Option<String> {
 
     ctx.draw_image_with_html_image_element(&image, 0.0, 0.0)
         .ok()?;
-
-    // Connectivity dot, bottom-right, white ring for contrast on any tab bar.
-    let dot = state_color(state);
-    ctx.begin_path();
-    ctx.set_fill_style_str("#ffffff");
-    ctx.arc(size - 15.0, size - 15.0, 13.0, 0.0, std::f64::consts::TAU)
-        .ok()?;
-    ctx.close_path();
-    ctx.fill();
-    ctx.begin_path();
-    ctx.set_fill_style_str(dot);
-    ctx.arc(size - 15.0, size - 15.0, 10.0, 0.0, std::f64::consts::TAU)
-        .ok()?;
-    ctx.close_path();
-    ctx.fill();
 
     if unread > 0 {
         let (label, font) = if unread > 99 {
@@ -286,13 +250,4 @@ fn apply_favicon(data_url: &str) {
         }
     };
     link.set_href(data_url);
-}
-
-fn state_color(state: &ConnectivityState) -> &'static str {
-    match state {
-        ConnectivityState::Online => "#22c55e",
-        ConnectivityState::Offline => "#ef4444",
-        ConnectivityState::CaptiveOrFiltered => "#f59e0b",
-        ConnectivityState::Unknown => "#94a3b8",
-    }
 }
